@@ -83,6 +83,7 @@ export default function CollectionReportsPage() {
   const [year, setYear] = useState(new Date().getFullYear());
   const [report, setReport] = useState<ReportData | null>(null);
   const [detailOrder, setDetailOrder] = useState<DetailOrder>("memberNumber");
+  const [includeDetailsInPdf, setIncludeDetailsInPdf] = useState(true);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -152,6 +153,25 @@ export default function CollectionReportsPage() {
   const unreported = periodSummary.reduce((sum, item) => sum + Number(item.unreportedAmount), 0);
   const awaiting = periodSummary.reduce((sum, item) => sum + Number(item.awaitingConfirmationAmount), 0);
   const confirmedExpected = periodSummary.reduce((sum, item) => sum + Number(item.confirmedExpectedAmount), 0);
+  const periodTotalPayments = periodSummary.reduce((sum, item) => sum + item.paymentCount, 0);
+  const collectorTotals = report?.collectorSummary.reduce((totals, item) => ({
+    paymentCount: totals.paymentCount + item.paymentCount,
+    collectedAmount: totals.collectedAmount + Number(item.collectedAmount),
+    unreportedAmount: totals.unreportedAmount + Number(item.unreportedAmount),
+    awaitingConfirmationAmount: totals.awaitingConfirmationAmount + Number(item.awaitingConfirmationAmount),
+    confirmedExpectedAmount: totals.confirmedExpectedAmount + Number(item.confirmedExpectedAmount),
+  }), {
+    paymentCount: 0,
+    collectedAmount: 0,
+    unreportedAmount: 0,
+    awaitingConfirmationAmount: 0,
+    confirmedExpectedAmount: 0,
+  });
+  const detailTotal = sortedDetails.reduce((sum, item) => sum + Number(item.amount), 0);
+  const receiptsTotals = report?.receiptsConfirmed.reduce((totals, item) => ({
+    receivedAmount: totals.receivedAmount + Number(item.receivedAmount),
+    difference: totals.difference + Number(item.difference),
+  }), { receivedAmount: 0, difference: 0 });
 
   return (
     <main className="collection-report-page">
@@ -200,6 +220,11 @@ export default function CollectionReportsPage() {
                   <td>{money(item.collectedAmount)}</td><td>{money(item.unreportedAmount)}</td>
                   <td>{money(item.awaitingConfirmationAmount)}</td><td>{money(item.confirmedExpectedAmount)}</td>
                 </tr>)}</tbody>
+                <tfoot><tr>
+                  <td>Totales</td><td>{periodTotalPayments}</td>
+                  <td>{money(totalCollected)}</td><td>{money(unreported)}</td>
+                  <td>{money(awaiting)}</td><td>{money(confirmedExpected)}</td>
+                </tr></tfoot>
               </table>
             </div>
           </section>
@@ -217,24 +242,38 @@ export default function CollectionReportsPage() {
                   <td>{money(item.collectedAmount)}</td><td>{money(item.unreportedAmount)}</td>
                   <td>{money(item.awaitingConfirmationAmount)}</td><td>{money(item.confirmedExpectedAmount)}</td>
                 </tr>)}</tbody>
+                <tfoot><tr>
+                  <td>Totales</td><td>{collectorTotals?.paymentCount ?? 0}</td>
+                  <td>{money(collectorTotals?.collectedAmount ?? 0)}</td>
+                  <td>{money(collectorTotals?.unreportedAmount ?? 0)}</td>
+                  <td>{money(collectorTotals?.awaitingConfirmationAmount ?? 0)}</td>
+                  <td>{money(collectorTotals?.confirmedExpectedAmount ?? 0)}</td>
+                </tr></tfoot>
               </table>
             </div>}
           </section>
 
-          <section className="collection-report-section">
+          <section className={`collection-report-section collection-report-detail-section${includeDetailsInPdf ? "" : " collection-report-detail-excluded"}`}>
             <div className="renditions-section-heading collection-report-detail-heading"><div><h2>Pagos detallados</h2>
               <p>{sortedDetails.length} períodos cobrados en {report.year}, ordenados por {detailOrder === "memberNumber" ? "número de socio" : "apellido y nombre"}.</p>
             </div>
-              <label className="field collection-report-sort">
-                <span>Ordenar por</span>
-                <select value={detailOrder} onChange={(event) => {
-                  const value = event.target.value;
-                  if (value === "memberNumber" || value === "memberName") setDetailOrder(value);
-                }}>
-                  <option value="memberNumber">Número de socio</option>
-                  <option value="memberName">Apellido y nombre</option>
-                </select>
-              </label>
+              <div className="collection-report-detail-controls">
+                <label className="collection-report-pdf-option">
+                  <input type="checkbox" checked={includeDetailsInPdf}
+                    onChange={(event) => setIncludeDetailsInPdf(event.target.checked)} />
+                  <span>Incluir detalle en el PDF</span>
+                </label>
+                <label className="field collection-report-sort">
+                  <span>Ordenar por</span>
+                  <select value={detailOrder} onChange={(event) => {
+                    const value = event.target.value;
+                    if (value === "memberNumber" || value === "memberName") setDetailOrder(value);
+                  }}>
+                    <option value="memberNumber">Número de socio</option>
+                    <option value="memberName">Apellido y nombre</option>
+                  </select>
+                </label>
+              </div>
             </div>
             {!sortedDetails.length && <p className="collection-empty">No hay pagos registrados en este año.</p>}
             {sortedDetails.length > 0 && <div className="collection-report-table-wrap">
@@ -248,6 +287,9 @@ export default function CollectionReportsPage() {
                   <td>{item.renditionStatus === "recibida" ? `Recibida · N.º ${item.renditionNumber}`
                     : item.renditionStatus === "presentada" ? `A confirmar · N.º ${item.renditionNumber}` : "Sin rendir"}</td>
                 </tr>)}</tbody>
+                <tfoot><tr>
+                  <td colSpan={4}>Total de pagos</td><td>{money(detailTotal)}</td><td colSpan={3}></td>
+                </tr></tfoot>
               </table>
             </div>}
           </section>
@@ -264,6 +306,11 @@ export default function CollectionReportsPage() {
                   <td>{item.renditionNumber}</td><td>{item.collector}</td><td>{dateLabel(item.receivedAt)}</td>
                   <td>{money(item.receivedAmount)}</td><td>{money(item.difference)}</td>
                 </tr>)}</tbody>
+                <tfoot><tr>
+                  <td colSpan={3}>Totales</td>
+                  <td>{money(receiptsTotals?.receivedAmount ?? 0)}</td>
+                  <td>{money(receiptsTotals?.difference ?? 0)}</td>
+                </tr></tfoot>
               </table>
             </div>}
           </section>
