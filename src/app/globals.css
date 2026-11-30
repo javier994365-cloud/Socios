@@ -288,6 +288,7 @@ tbody tr:last-child td { border-bottom: 0; }
 .collection-year-form { display: flex; align-items: end; gap: 10px; margin: 18px 0 0; }
 .collection-year-form .field { width: 170px; }
 .collection-empty { margin: 18px 0; color: #849087; font-size: 13px; }
+.collection-search-empty { grid-column: 1 / -1; margin: 0; }
 .account-section, .history-section { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line); }
 .account-heading { display: flex; align-items: end; justify-content: space-between; gap: 15px; margin-bottom: 15px; }
 .account-heading .eyebrow { margin-bottom: 4px; }
@@ -320,6 +321,47 @@ tbody tr:last-child td { border-bottom: 0; }
 .history-download { display: inline-flex; align-items: center; gap: 5px; padding: 5px 7px; border: 1px solid #dbe1db; border-radius: 3px; background: white; color: #45554c; cursor: pointer; font-size: 10px; }
 .history-download:disabled { cursor: wait; opacity: .6; }
 .history-footnote { margin: 9px 0 0; color: #8b958d; font-size: 10px; }
+.renditions-page, .collection-report-page { min-height: 100vh; padding: 24px; background: var(--paper); }
+.renditions-toolbar, .collection-report-toolbar { display: flex; max-width: 1200px; align-items: center; justify-content: space-between; gap: 12px; margin: 0 auto 20px; }
+.renditions-content, .collection-report-content { max-width: 1200px; margin: 0 auto; padding: 30px; border: 1px solid var(--line); border-radius: 5px; background: #fff; }
+.renditions-heading { margin-bottom: 25px; }
+.renditions-heading .eyebrow, .collection-report-heading .eyebrow { margin-bottom: 7px; }
+.renditions-heading h1, .collection-report-heading h1 { margin: 0; font-family: var(--serif); font-size: 31px; font-weight: 400; }
+.renditions-heading > p:last-child, .collection-report-heading > p:last-child { margin: 7px 0 0; color: #78827c; font-size: 13px; }
+.collector-summary-section, .unreported-section, .rendition-list-section, .rendition-detail-panel, .collection-report-section { margin-top: 25px; padding-top: 21px; border-top: 1px solid var(--line); }
+.renditions-section-heading { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-bottom: 12px; }
+.renditions-section-heading h2 { margin: 0; color: #39483e; font-size: 15px; font-weight: 600; }
+.renditions-section-heading p { margin: 5px 0 0; color: #849087; font-size: 11px; line-height: 1.5; }
+.rendition-summary-table-wrap, .rendition-payments-wrap, .rendition-list-wrap, .rendition-detail-wrap, .collection-report-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 4px; }
+.rendition-summary-table, .rendition-payments-table, .rendition-list-table, .rendition-detail-table, .collection-report-table { min-width: 760px; }
+.rendition-summary-table th, .rendition-payments-table th, .rendition-list-table th, .rendition-detail-table th, .collection-report-table th { height: 36px; font-size: 10px; }
+.rendition-summary-table td, .rendition-payments-table td, .rendition-list-table td, .rendition-detail-table td, .collection-report-table td { height: 42px; font-size: 11px; }
+.rendition-payments-table input { width: 16px; height: 16px; accent-color: var(--green); }
+.rendition-submit-bar { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 13px; border: 1px solid #e7ebe5; border-top: 0; border-radius: 0 0 4px 4px; background: #fbfcfa; color: #647168; font-size: 12px; }
+.rendition-submit-bar strong { color: #315d43; }
+.rendition-status { display: inline-flex; padding: 5px 8px; border-radius: 12px; background: #fff4e5; color: #8a6531; font-size: 10px; white-space: nowrap; }
+.rendition-status.recibida { background: #e7f2eb; color: #3b7657; }
+.rendition-detail-panel { padding: 20px; border: 1px solid #dfe7df; border-radius: 5px; background: #fbfcfa; }
+.rendition-detail-panel .renditions-section-heading { align-items: flex-start; }
+.rendition-detail-panel .eyebrow { margin-bottom: 5px; }
+.rendition-detail-panel h2 { margin: 0; color: #39483e; font-size: 15px; }
+.rendition-detail-total { margin: 0 0 12px; color: #718076; font-size: 12px; }
+.rendition-detail-total strong { color: #315d43; }
+.rendition-difference-reason { margin: 0 0 12px; color: #8a6531; font-size: 12px; }
+.rendition-confirm-form { display: grid; grid-template-columns: minmax(180px, .7fr) minmax(240px, 1fr) auto; align-items: end; gap: 12px; margin-top: 15px; padding-top: 15px; border-top: 1px solid #e3e9e2; }
+.rendition-confirm-form h3 { grid-column: 1 / -1; margin: 0; color: #39483e; font-size: 13px; }
+.rendition-confirm-form textarea { width: 100%; padding: 8px; border: 1px solid #e0e6df; border-radius: 3px; color: #37463d; font: inherit; resize: vertical; }
+.rendition-confirm-form .button { min-height: 39px; }
+.collection-report-heading { margin-bottom: 20px; }
+.collection-report-filter { display: flex; align-items: end; gap: 10px; margin-bottom: 20px; }
+.collection-report-filter .field { width: 160px; }
+.collection-report-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 20px 0; border: 1px solid var(--line); border-radius: 5px; background: #fff; }
+.collection-report-stats > div { display: flex; min-height: 78px; flex-direction: column; justify-content: center; gap: 7px; padding: 13px; border-right: 1px solid var(--line); }
+.collection-report-stats > div:last-child { border-right: 0; }
+.collection-report-stats span { color: #88938b; font-size: 9px; font-weight: 700; letter-spacing: .5px; }
+.collection-report-stats strong { color: #315d43; font-size: 18px; }
+.collection-report-section .collection-empty { margin: 12px 0; }
+.collection-report-note { margin: 18px 0 0; color: #849087; font-size: 10px; line-height: 1.5; }
 @media (max-width: 1100px) {
   .topbar { padding-right: 28px; padding-left: 28px; }
   .content-area { padding-right: 28px; padding-left: 28px; }
@@ -344,6 +386,10 @@ tbody tr:last-child td { border-bottom: 0; }
   .user-create-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .users-content { padding: 22px; }
   .collection-content { padding: 22px; }
+  .renditions-content, .collection-report-content { padding: 22px; }
+  .collection-report-stats { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .collection-report-stats > div:nth-child(2) { border-right: 0; }
+  .collection-report-stats > div:nth-child(n + 3) { border-top: 1px solid var(--line); }
   .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 23px; }
   .stat-block { min-height: 82px; padding: 15px 11px 12px; }
   .stat-block:nth-child(2), .stat-block:nth-child(3) { border-right: 0; }
@@ -391,6 +437,19 @@ tbody tr:last-child td { border-bottom: 0; }
   .users-content { padding: 20px; }
   .collection-page { padding: 14px; }
   .collection-content { padding: 20px; }
+  .renditions-page, .collection-report-page { padding: 14px; }
+  .renditions-content, .collection-report-content { padding: 20px; }
+  .renditions-toolbar, .collection-report-toolbar { align-items: stretch; flex-wrap: wrap; }
+  .renditions-toolbar > *, .collection-report-toolbar > * { flex: 1; }
+  .rendition-submit-bar { align-items: stretch; flex-direction: column; }
+  .rendition-submit-bar .button { width: 100%; }
+  .rendition-detail-panel .renditions-section-heading { flex-direction: column; }
+  .rendition-confirm-form { grid-template-columns: 1fr; }
+  .rendition-confirm-form h3 { grid-column: auto; }
+  .rendition-confirm-form .button { width: 100%; }
+  .collection-report-filter { align-items: stretch; flex-direction: column; }
+  .collection-report-filter .field { width: 100%; }
+  .collection-report-filter .button { width: 100%; }
   .fee-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .fee-form .button { grid-column: 1 / -1; }
   .payment-actions { align-items: stretch; flex-direction: column; }
@@ -438,4 +497,16 @@ tbody tr:last-child td { border-bottom: 0; }
   .report-table tbody tr { display: table-row; padding: 0; border: 0; }
   .report-table td { display: table-cell; padding: 6pt; border: .5pt solid #888; }
   .report-table td::before { display: none; }
+  .renditions-toolbar, .collection-report-toolbar, .rendition-submit-bar,
+  .rendition-confirm-form, .rendition-list-table button { display: none !important; }
+  .renditions-page, .collection-report-page { padding: 0; background: #fff; }
+  .renditions-content, .collection-report-content { max-width: none; padding: 0; border: 0; }
+  .rendition-summary-table-wrap, .rendition-payments-wrap, .rendition-list-wrap,
+  .rendition-detail-wrap, .collection-report-table-wrap { overflow: visible; border: 0; }
+  .rendition-summary-table, .rendition-payments-table, .rendition-list-table,
+  .rendition-detail-table, .collection-report-table { min-width: 0; }
+  .rendition-summary-table th, .rendition-payments-table th, .rendition-list-table th,
+  .rendition-detail-table th, .collection-report-table th { height: auto; padding: 5px; font-size: 8px; }
+  .rendition-summary-table td, .rendition-payments-table td, .rendition-list-table td,
+  .rendition-detail-table td, .collection-report-table td { height: auto; padding: 5px; font-size: 8px; }
 }

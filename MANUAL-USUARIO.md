@@ -109,9 +109,9 @@ Esta sección está disponible únicamente para Administración. Si tu cuenta es
 Los roles disponibles son:
 
 - **Consulta:** puede ver y buscar en el padrón, pero no modificarlo ni exportarlo.
-- **Secretaría:** puede agregar y corregir fichas, exportar datos y consultar/imprimir el listado de activos.
-- **Cobrador:** puede corregir fichas y registrar pagos. No puede exportar datos, importar planillas ni administrar usuarios.
-- **Administrador:** tiene además acceso a la importación de planillas, a la administración de usuarios y a la configuración de los importes anuales.
+- **Secretaría:** puede agregar y corregir fichas, exportar datos, consultar/imprimir el listado de activos, revisar todas las rendiciones, confirmar recepciones y consultar informes de cobranza.
+- **Cobrador:** puede corregir fichas, registrar pagos y presentar sus propias rendiciones. No puede exportar datos, importar planillas ni administrar usuarios.
+- **Administrador:** tiene además acceso a la importación de planillas, a la administración de usuarios, a la configuración de los importes anuales y al control de todas las rendiciones e informes.
 
 Al restablecer una contraseña, comunicásela directamente a la persona correspondiente. Si desactivás una cuenta, esa persona dejará de poder ingresar.
 
@@ -141,6 +141,34 @@ No cierres ni repitas la operación si aparece un error hasta comprobar el estad
 
 Debajo de los períodos aparece el historial del socio, con año, bimestre, fecha, importe y número de recibo. El total abonado suma los pagos registrados de todos los años. Desde el historial también se puede volver a descargar cada recibo.
 
+## 12. Presentar y confirmar una rendición
+
+Cada pago queda asociado a la cuenta que lo registró. Los pagos anteriores a la puesta en marcha de este control también aparecen pendientes de rendir, para que Administración pueda revisarlos.
+
+### El Cobrador presenta el dinero
+
+1. Entrá en **Mis rendiciones**.
+2. Revisá la lista de pagos cobrados por tu cuenta que todavía no rendiste. Cada fila indica socio, período, fecha, recibo e importe.
+3. Marcá los pagos que estás entregando. El sistema calcula el total esperado.
+4. Presioná **Presentar rendición**. Los pagos seleccionados dejan de aparecer en tu lista de pagos sin rendir y la rendición queda pendiente de confirmación.
+5. Si necesitás el detalle, abrí la rendición y presioná **Descargar comprobante PDF**. El comprobante incluye el Cobrador, el total y los pagos incluidos.
+
+Podés presentar una parte de los pagos y rendir el resto más adelante. Un mismo pago no se puede incluir dos veces.
+
+### Secretaría o Administración confirma la recepción
+
+1. Entrá en **Control de rendiciones** y revisá el nombre del Cobrador, el detalle de los pagos y el total esperado.
+2. Al recibir el efectivo, escribí el importe que contaste. Si no coincide con lo esperado, explicá la diferencia.
+3. Presioná **Confirmar dinero recibido**. La rendición queda cerrada y guarda quién la confirmó y cuándo.
+
+Las rendiciones confirmadas no vuelven a aparecer como pendientes. El historial conserva el total esperado, el importe efectivamente recibido y, si hubo diferencia, el motivo.
+
+## 13. Consultar informes anuales de cobranza
+
+Administración y Secretaría pueden abrir **Informes de cobranza** y elegir un año. El resumen por bimestre y por Cobrador muestra los importes cobrados, sin rendir, a confirmar y rendidos. El detalle lista socio, período, fecha, importe, Cobrador, recibo y estado de la rendición.
+
+También se muestra el dinero recibido según el año en que se confirmó la entrega. Ese total puede corresponder a rendiciones con pagos de más de un año. Presioná **Imprimir / Guardar PDF** para guardar o imprimir el informe.
+
 ## Si algo no funciona
 
 - **No puedo ingresar:** revisá usuario y contraseña. Si persiste, contactá a Administración.
@@ -148,6 +176,8 @@ Debajo de los períodos aparece el historial del socio, con año, bimestre, fech
 - **No puedo guardar:** revisá el mensaje en pantalla, el número de socio, el DNI y las fechas. Si el mensaje indica que ya existe el número o DNI, buscá ese dato en el padrón antes de crear otra ficha.
 - **No puedo importar la planilla:** verificá que sea .xlsx o .csv, que tenga encabezados en la primera fila, que no exceda el tamaño o cantidad de filas permitidos y que incluya número de socio y DNI.
 - **No puedo cobrar:** verificá que Administración haya configurado el importe para ese año y que el período no aparezca ya como pagado.
+- **No puedo presentar una rendición:** actualizá la página y comprobá que los pagos seleccionados sigan pendientes de rendir.
+- **El importe recibido no coincide:** ingresá el monto contado y explicá la diferencia antes de confirmar.
 - **Aparece un aviso de conexión o de carga:** presioná **Reintentar** si aparece. Si el problema continúa, anotá el aviso y pedí ayuda a la persona encargada.
 
 No compartas tu contraseña. Si tenés dudas sobre un dato, consultá antes de guardarlo o importar la planilla.

@@ -54,6 +54,10 @@ function money(value: string | number | null) {
   return new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS" }).format(Number(value));
 }
 
+function normalizeSearch(value: unknown) {
+  return String(value ?? "").normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLocaleLowerCase("es-AR");
+}
+
 function filenamePart(value: string, fallback: string) {
   const normalized = value.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
     .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60);
@@ -155,10 +159,17 @@ export default function CollectionPage() {
   const [downloadingReceiptId, setDownloadingReceiptId] = useState<string | null>(null);
 
   const filteredMembers = useMemo(() => {
-    const needle = memberSearch.trim().toLocaleLowerCase("es-AR");
-    return members.filter((member) => !needle || [
-      member.numeroSocio, member.dni, member.apellido, member.nombre,
-    ].join(" ").toLocaleLowerCase("es-AR").includes(needle));
+    const terms = normalizeSearch(memberSearch).trim().split(/\s+/).filter(Boolean);
+    return members.filter((member) => {
+      const haystack = normalizeSearch([
+        String(member.numeroSocio).padStart(3, "0"),
+        member.numeroSocio,
+        member.dni,
+        member.apellido,
+        member.nombre,
+      ].join(" "));
+      return terms.every((term) => haystack.includes(term));
+    });
   }, [members, memberSearch]);
 
   const selectedFee = feeRecords.find((fee) => fee.year === Number(feeYearText));
@@ -374,10 +385,10 @@ export default function CollectionPage() {
 
         <section className="collection-selector">
           <label className="field collection-search">
-            <span>Buscar socio por número, DNI o nombre</span>
+            <span>Buscar por número de socio, DNI, apellido o nombre</span>
             <div className="collection-search-input"><Search size={17} />
               <input value={memberSearch} onChange={(event) => setMemberSearch(event.target.value)}
-                placeholder="Escribí para filtrar la lista" />
+                placeholder="Ej.: 025, 12345678 o Juan Pérez" />
             </div>
           </label>
           <label className="field collection-member-select">
@@ -393,6 +404,8 @@ export default function CollectionPage() {
               </option>)}
             </select>
           </label>
+          {memberSearch.trim() && !filteredMembers.length &&
+            <p className="collection-empty collection-search-empty">No se encontraron socios. Revisá el número, DNI o nombre ingresado.</p>}
           {account?.member && <div className="collection-member-summary">
             <strong>{[account.member.apellido, account.member.nombre].filter(Boolean).join(", ") || "Sin nombre cargado"}</strong>
             <span>N.º {String(account.member.numeroSocio).padStart(3, "0")} · DNI {account.member.dni}</span>

@@ -374,6 +374,7 @@ export default function Home() {
   const activeCount = members.filter((member) => !member.fechaBaja).length;
   const inactiveCount = members.length - activeCount;
   const isAdministrator = currentUser?.role === "administrador";
+  const canReviewRenditions = isAdministrator || currentUser?.role === "secretaria";
   const canCharge = isAdministrator || currentUser?.role === "cobrador";
   const canImportMembers = isAdministrator;
   const canCreateMembers = isAdministrator || currentUser?.role === "secretaria";
@@ -437,6 +438,8 @@ export default function Home() {
         <button className="nav-item nav-item-active" onClick={() => setMobileNav(false)}><Users size={17} />Padrón de socios<span className="nav-count">{members.length}</span></button>
         {canImportMembers && <button className="nav-item" onClick={() => { setDialog("import"); setMobileNav(false); }}><ArrowDownToLine size={17} />Importar Planilla</button>}
         {canCharge && <Link className="nav-item" href="/cobranza" onClick={() => setMobileNav(false)}><CreditCard size={17} />Cobranza</Link>}
+        {(canCharge || canReviewRenditions) && <Link className="nav-item" href="/rendiciones" onClick={() => setMobileNav(false)}><FileSpreadsheet size={17} />{canReviewRenditions ? "Control de rendiciones" : "Mis rendiciones"}</Link>}
+        {canReviewRenditions && <Link className="nav-item" href="/informes/cobranza" onClick={() => setMobileNav(false)}><Printer size={17} />Informes de cobranza</Link>}
         {canSeeReport && <Link className="nav-item" href="/reporte" onClick={() => setMobileNav(false)}><Printer size={17} />Listado de Socios Activos</Link>}
         {isAdministrator && <Link className="nav-item" href="/usuarios" onClick={() => setMobileNav(false)}><UserRound size={17} />Administrar usuarios</Link>}
         <div className="sidebar-bottom">

@@ -75,6 +75,7 @@ CREATE TABLE IF NOT EXISTS pagos (
 );
 
 CREATE INDEX IF NOT EXISTS pagos_socio_anio_idx ON pagos (socio_id, anio);
+CREATE INDEX IF NOT EXISTS pagos_recibo_idx ON pagos (recibo_id);
 
 CREATE TABLE IF NOT EXISTS recibo_periodos (
   recibo_id UUID NOT NULL REFERENCES recibos(id),
@@ -85,3 +86,31 @@ CREATE TABLE IF NOT EXISTS recibo_periodos (
   PRIMARY KEY (recibo_id, periodo),
   CHECK ((estado = 'pagado' AND fecha_pago IS NOT NULL) OR (estado = 'pendiente' AND fecha_pago IS NULL))
 );
+
+CREATE TABLE IF NOT EXISTS rendiciones (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  numero BIGINT GENERATED ALWAYS AS IDENTITY UNIQUE,
+  cobrador_id UUID NOT NULL REFERENCES usuarios(id),
+  estado TEXT NOT NULL DEFAULT 'presentada' CHECK (estado IN ('presentada', 'recibida')),
+  total_esperado NUMERIC(12, 2) NOT NULL CHECK (total_esperado > 0),
+  importe_recibido NUMERIC(12, 2),
+  diferencia NUMERIC(12, 2),
+  motivo_diferencia TEXT,
+  presentado_en TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  recibido_por UUID REFERENCES usuarios(id),
+  recibido_en TIMESTAMPTZ,
+  CHECK (
+    (estado = 'presentada' AND importe_recibido IS NULL AND recibido_por IS NULL AND recibido_en IS NULL)
+    OR
+    (estado = 'recibida' AND importe_recibido IS NOT NULL AND recibido_por IS NOT NULL AND recibido_en IS NOT NULL)
+  ),
+  CHECK (estado = 'presentada' OR diferencia = 0 OR NULLIF(BTRIM(motivo_diferencia), '') IS NOT NULL)
+);
+
+CREATE TABLE IF NOT EXISTS rendicion_pagos (
+  rendicion_id UUID NOT NULL REFERENCES rendiciones(id),
+  pago_id UUID NOT NULL UNIQUE REFERENCES pagos(id),
+  PRIMARY KEY (rendicion_id, pago_id)
+);
+
+CREATE INDEX IF NOT EXISTS rendiciones_cobrador_estado_idx ON rendiciones (cobrador_id, estado);
