@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CircleAlert, CreditCard, Download, Pencil, Search } from "lucide-react";
+import { ArrowLeft, CircleAlert, CreditCard, Download, MessageCircle, Pencil, Search } from "lucide-react";
 import { AccountIdentity } from "@/app/account-identity";
 import { paymentPeriods } from "@/lib/payments";
 import type { Member, PaymentReceipt } from "@/lib/types";
@@ -34,6 +34,7 @@ type Account = {
 };
 
 type AnnualFee = { year: number; amount: string; updatedAt: string; locked: boolean };
+type WhatsappDraft = { phone: string; message: string };
 
 function todayValue() {
   const today = new Date();
@@ -70,6 +71,20 @@ function receiptFilename(receipt: PaymentReceipt) {
   const phone = receipt.member.phone.replace(/\D/g, "").slice(0, 25) || "sin-telefono";
   const date = receipt.paymentDate.slice(0, 10);
   return `${phone}-${filenamePart(surname, "sin-apellido")}-${filenamePart(givenNames.join(" "), "sin-nombre")}-${date}.pdf`;
+}
+
+function normalizeWhatsappPhone(value: string | null) {
+  let digits = value?.replace(/\D/g, "") ?? "";
+  if (digits.startsWith("00")) digits = digits.slice(2);
+
+  const hasCountryCode = digits.startsWith("54");
+  let nationalNumber = hasCountryCode ? digits.slice(2) : digits.replace(/^0/, "");
+  if (hasCountryCode && nationalNumber.startsWith("9")) nationalNumber = nationalNumber.slice(1);
+  nationalNumber = nationalNumber.replace(/^0/, "");
+  nationalNumber = nationalNumber.replace(/^(\d{2,4})15(?=\d{6,8}$)/, "$1");
+  const normalized = `549${nationalNumber}`;
+
+  return normalized.length >= 12 && normalized.length <= 15 ? normalized : null;
 }
 
 async function responseJson(response: Response) {
@@ -152,6 +167,8 @@ export default function CollectionPage() {
   const [paymentDate, setPaymentDate] = useState(todayValue);
   const [savingPayment, setSavingPayment] = useState(false);
   const [receipt, setReceipt] = useState<PaymentReceipt | null>(null);
+  const [prepareWhatsapp, setPrepareWhatsapp] = useState(false);
+  const [whatsappDraft, setWhatsappDraft] = useState<WhatsappDraft | null>(null);
   const [feeRecords, setFeeRecords] = useState<AnnualFee[]>([]);
   const [feeAmount, setFeeAmount] = useState("");
   const [savingFee, setSavingFee] = useState(false);
@@ -250,6 +267,7 @@ export default function CollectionPage() {
     setError("");
     setNotice("");
     setReceipt(null);
+    setWhatsappDraft(null);
     setYear(nextYear);
   }
 
@@ -283,6 +301,11 @@ export default function CollectionPage() {
   async function savePayment(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     if (!selectedMemberId || !checkedPeriods.length) return;
+    const paidPeriods = [...checkedPeriods];
+    const shouldPrepareWhatsapp = prepareWhatsapp;
+    const whatsappPhone = shouldPrepareWhatsapp && account
+      ? normalizeWhatsappPhone(account.member.telefono)
+      : null;
     setError("");
     setNotice("");
     setSavingPayment(true);
@@ -303,6 +326,18 @@ export default function CollectionPage() {
         fee.year === year ? { ...fee, locked: true } : fee,
       ));
       setNotice(`Pago registrado. Recibo N.º ${result.receipt.number}.`);
+      setWhatsappDraft(whatsappPhone && account
+        ? {
+          phone: whatsappPhone,
+          message: [
+            `Apellido y nombre: ${[account.member.apellido, account.member.nombre].filter(Boolean).join(", ") || "Sin nombre cargado"}`,
+            `Cuota(s) pagada(s): ${paidPeriods.map((period) => paymentPeriods[period - 1]?.label ?? `Período ${period}`).join(", ")}`,
+            `Importe recibido: ${money(paidPeriods.length * Number(account.bimonthlyAmount))}`,
+            "Saludos y Gracias",
+          ].join("\n"),
+        }
+        : null);
+      setPrepareWhatsapp(false);
       try {
         await downloadReceipt(result.receipt);
       } catch (downloadError) {
@@ -343,6 +378,9 @@ export default function CollectionPage() {
   const pendingSelectedPeriods = account?.periods.filter((period) =>
     period.status === "pendiente" && checkedPeriods.includes(period.number),
   ) ?? [];
+  const whatsappUrl = whatsappDraft
+    ? `https://wa.me/${whatsappDraft.phone}?text=${encodeURIComponent(whatsappDraft.message)}`
+    : null;
 
   return (
     <main className="collection-page">
@@ -397,8 +435,10 @@ export default function CollectionPage() {
             <select value={selectedMemberId} onChange={(event) => {
               setSelectedMemberId(event.target.value);
               setReceipt(null);
+              setWhatsappDraft(null);
+              setPrepareWhatsapp(false);
               setNotice("");
-            }} disabled={loadingMembers || !authorized}>
+            }} disabled={loadingMembers || !authorized || savingPayment}>
               <option value="">{loadingMembers ? "Cargando socios…" : "Seleccioná un socio"}</option>
               {filteredMembers.map((member) => <option key={member.id} value={member.id}>
                 {String(member.numeroSocio).padStart(3, "0")} · {[member.apellido, member.nombre].filter(Boolean).join(", ") || "Sin nombre"} · DNI {member.dni}
@@ -459,6 +499,16 @@ export default function CollectionPage() {
                 <input type="date" value={paymentDate} onChange={(event) => setPaymentDate(event.target.value)} required />
               </label>
               <p>{pendingSelectedPeriods.length} {pendingSelectedPeriods.length === 1 ? "período seleccionado" : "períodos seleccionados"} · Total {money(pendingSelectedPeriods.length * Number(account.bimonthlyAmount ?? 0))}</p>
+              <label className="whatsapp-opt-in">
+                <input type="checkbox" checked={prepareWhatsapp}
+                  disabled={savingPayment || !normalizeWhatsappPhone(account.member.telefono)}
+                  onChange={(event) => setPrepareWhatsapp(event.target.checked)} />
+                <span><strong>Preparar mensaje para WhatsApp</strong>
+                  <small>{normalizeWhatsappPhone(account.member.telefono)
+                    ? "El mensaje incluirá los períodos e importe cobrados."
+                    : "El socio necesita un teléfono válido para WhatsApp."}</small>
+                </span>
+              </label>
               <button type="submit" className="button button-primary"
                 disabled={savingPayment || !checkedPeriods.length || !account.bimonthlyAmount}>
                 {savingPayment ? "Registrando…" : "Registrar pago y descargar recibo"}
@@ -470,6 +520,12 @@ export default function CollectionPage() {
             <button type="button" className="button button-outline" onClick={() => void downloadReceipt(receipt)}>
               <Download size={16} />Descargar recibo PDF
             </button>
+          </div>}
+          {whatsappUrl && <div className="whatsapp-message-actions">
+            <p>El mensaje para {account.member.telefono} está preparado. Revisalo en WhatsApp antes de enviarlo. El PDF se descarga por separado.</p>
+            <a className="button button-outline" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+              <MessageCircle size={16} />Abrir WhatsApp con el mensaje
+            </a>
           </div>}
         </section>}
 
