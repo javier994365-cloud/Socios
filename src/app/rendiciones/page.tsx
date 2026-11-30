@@ -283,7 +283,7 @@ export default function RenditionsPage() {
   return (
     <main className="renditions-page">
       <header className="renditions-toolbar">
-        <Link href="/cobranza" className="report-back"><ArrowLeft size={16} />Volver a Cobranza</Link>
+        <Link href="/" className="report-back"><ArrowLeft size={16} />Volver al padrón</Link>
         <Link href="/informes/cobranza" className="report-back">Informes anuales</Link>
       </header>
       <section className="renditions-content">

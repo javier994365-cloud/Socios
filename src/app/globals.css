@@ -285,6 +285,7 @@ tbody tr:last-child td { border-bottom: 0; }
 .collection-member-select select { height: 39px; padding: 0 9px; border: 1px solid #e0e6df; border-radius: 3px; background: white; color: #37463d; }
 .collection-member-summary { display: flex; grid-column: 1 / -1; flex-direction: column; gap: 4px; padding: 12px; border-radius: 4px; background: #f5f8f4; color: #718076; font-size: 12px; }
 .collection-member-summary strong { color: #34453a; font-size: 14px; }
+.collection-member-edit { align-self: flex-start; margin-top: 6px; }
 .collection-year-form { display: flex; align-items: end; gap: 10px; margin: 18px 0 0; }
 .collection-year-form .field { width: 170px; }
 .collection-empty { margin: 18px 0; color: #849087; font-size: 13px; }

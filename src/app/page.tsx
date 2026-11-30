@@ -330,6 +330,7 @@ export default function Home() {
   const [session, setSession] = useState<SessionState>("loading");
   const [currentUser, setCurrentUser] = useState<SessionUser | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
+  const [membersLoaded, setMembersLoaded] = useState(false);
   const [query, setQuery] = useState("");
   const [filter, setFilter] = useState<"all" | "active" | "inactive">("all");
   const [dialog, setDialog] = useState<Dialog>(null);
@@ -343,14 +344,17 @@ export default function Home() {
     if (response.status === 401) {
       setCurrentUser(null);
       setSession("login");
+      setMembersLoaded(true);
       return;
     }
     const result = await response.json();
     if (!response.ok) {
       setLoadError(result.error ?? "No se pudo cargar el padrón.");
+      setMembersLoaded(true);
       return;
     }
     setMembers(result);
+    setMembersLoaded(true);
   }
 
   useEffect(() => {
@@ -400,6 +404,20 @@ export default function Home() {
     setSelected(member);
     setDialog("member");
   }
+
+  useEffect(() => {
+    if (session !== "ready" || !membersLoaded || loadError) return;
+    const url = new URL(window.location.href);
+    const memberId = url.searchParams.get("editMember");
+    if (!memberId) return;
+    window.history.replaceState(null, "", url.pathname);
+    const member = members.find((item) => item.id === memberId);
+    if (member) {
+      openEdit(member);
+    } else {
+      setLoadError("No se encontró el socio que querías modificar.");
+    }
+  }, [session, members, membersLoaded, loadError]);
 
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });

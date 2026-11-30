@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CircleAlert, CreditCard, Download, Search, ShieldCheck } from "lucide-react";
+import { ArrowLeft, CircleAlert, CreditCard, Download, Pencil, Search, ShieldCheck } from "lucide-react";
 import { paymentPeriods } from "@/lib/payments";
 import type { Member, PaymentReceipt } from "@/lib/types";
 
@@ -410,6 +410,10 @@ export default function CollectionPage() {
             <strong>{[account.member.apellido, account.member.nombre].filter(Boolean).join(", ") || "Sin nombre cargado"}</strong>
             <span>N.º {String(account.member.numeroSocio).padStart(3, "0")} · DNI {account.member.dni}</span>
             <span>{[account.member.domicilio, account.member.localidad].filter(Boolean).join(", ") || "Domicilio sin informar"}</span>
+            <span>Teléfono: {account.member.telefono || "Sin informar"}</span>
+            <Link href={`/?editMember=${encodeURIComponent(account.member.id)}`} className="button button-outline collection-member-edit">
+              <Pencil size={15} />Modificar socio
+            </Link>
           </div>}
         </section>
 
