@@ -20,7 +20,7 @@ export async function POST(request: NextRequest) {
     await ensureInitialAdmin();
     const users = await getDb()`
       SELECT id, username, role, active, password_hash AS "passwordHash",
-        session_version AS "sessionVersion"
+        must_change_password AS "mustChangePassword", session_version AS "sessionVersion"
       FROM usuarios WHERE username = ${username} LIMIT 1
     `;
     const user = users[0];
@@ -29,14 +29,16 @@ export async function POST(request: NextRequest) {
     }
 
     const role = user.role;
+    const mustChangePassword = Boolean(user.mustChangePassword);
     const response = NextResponse.json({
       authenticated: true,
-      user: { username: String(user.username), role },
+      user: { username: String(user.username), role, mustChangePassword },
     });
     response.cookies.set(SESSION_COOKIE, await createSessionToken({
       id: String(user.id),
       username: String(user.username),
       role,
+      mustChangePassword,
       sessionVersion: Number(user.sessionVersion),
     }), {
       httpOnly: true,

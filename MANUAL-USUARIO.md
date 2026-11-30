@@ -17,6 +17,8 @@ Este manual explica, paso a paso y sin necesidad de conocimientos técnicos, có
 
 Si aparece el mensaje **“El usuario o la contraseña no son correctos”**, revisá que no haya espacios antes o después del usuario y volvé a escribir los datos con cuidado. Si no recordás la contraseña, pedile a una persona administradora que la restablezca.
 
+Al ingresar, la barra superior muestra tu nombre de usuario y rol. Las contraseñas no vencen. Para cambiarla, presioná **Cambiar clave**, escribí la contraseña actual y la nueva dos veces; debe tener al menos 12 caracteres. Si Administración te asignó una clave temporal, el sistema te pedirá cambiarla antes de permitirte continuar.
+
 ## 2. Reconocer la pantalla principal
 
 Al ingresar, vas a ver el **Padrón de socios**. En la parte superior se muestran cantidades de socios en el padrón, activos y dados de baja. Más abajo aparece la lista.
@@ -102,7 +104,7 @@ Esta sección está disponible únicamente para Administración. Si tu cuenta es
 
 1. En el menú, presioná **Administrar usuarios**.
 2. Para crear una cuenta, completá **Nombre de usuario**, **Contraseña** y **Rol**, y presioná **Crear cuenta**. La contraseña debe tener al menos 12 caracteres.
-3. En **Cuentas existentes** podés cambiar el rol, activar o desactivar una cuenta y restablecer su contraseña.
+3. En **Cuentas existentes** podés cambiar el rol, activar o desactivar una cuenta y restablecer su contraseña. Para restablecerla, asigná una clave temporal; la persona deberá cambiarla al iniciar sesión.
 4. Después de cambiar un rol o activar/desactivar una cuenta, esperá el aviso de confirmación.
 5. Para volver al padrón, presioná **Volver al padrón**.
 
@@ -113,7 +115,7 @@ Los roles disponibles son:
 - **Cobrador:** puede corregir fichas, registrar pagos y presentar sus propias rendiciones. No puede exportar datos, importar planillas ni administrar usuarios.
 - **Administrador:** tiene además acceso a la importación de planillas, a la administración de usuarios, a la configuración de los importes anuales y al control de todas las rendiciones e informes.
 
-Al restablecer una contraseña, comunicásela directamente a la persona correspondiente. Si desactivás una cuenta, esa persona dejará de poder ingresar.
+Al restablecer una contraseña, comunicá la clave temporal directamente a la persona correspondiente; no se envían correos. Las sesiones anteriores se invalidan. Si desactivás una cuenta, esa persona dejará de poder ingresar.
 
 ## 11. Registrar cuotas y descargar un recibo
 

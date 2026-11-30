@@ -2,7 +2,8 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CircleAlert, CreditCard, Download, Pencil, Search, ShieldCheck } from "lucide-react";
+import { ArrowLeft, CircleAlert, CreditCard, Download, Pencil, Search } from "lucide-react";
+import { AccountIdentity } from "@/app/account-identity";
 import { paymentPeriods } from "@/lib/payments";
 import type { Member, PaymentReceipt } from "@/lib/types";
 
@@ -347,7 +348,7 @@ export default function CollectionPage() {
     <main className="collection-page">
       <header className="collection-toolbar">
         <Link href="/" className="report-back"><ArrowLeft size={16} />Volver al padrón</Link>
-        <span><ShieldCheck size={16} />Cobranza segura</span>
+        <AccountIdentity />
       </header>
       <section className="collection-content">
         <div className="collection-heading">

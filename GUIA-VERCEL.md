@@ -22,7 +22,7 @@ Esta guía publica la aplicación y conecta el servidor a PostgreSQL en Neon. No
 ## Crear la base en Neon
 
 1. Creá un proyecto y una base en Neon.
-2. Abrí **SQL Editor** y ejecutá el contenido de `db/schema.sql`. Si ya tenías una base, volvé a ejecutar el esquema actualizado para incorporar la cobranza, rendiciones, informes y el rol Cobrador; las tablas de socios existentes se conservan. Los pagos ya registrados aparecerán inicialmente pendientes de rendir.
+2. Abrí **SQL Editor** y ejecutá el contenido de `db/schema.sql`. Si ya tenías una base, volvé a ejecutar el esquema actualizado para incorporar la cobranza, rendiciones, informes, el rol Cobrador y el cambio obligatorio de contraseñas restablecidas; las tablas de socios existentes se conservan. Los pagos ya registrados aparecerán inicialmente pendientes de rendir.
 3. Desde **Connect**, elegí la branch, el rol y la base que usará la aplicación. Copiá la URL de conexión completa, con SSL. Para una aplicación serverless, preferí la URL con pooler si Neon la ofrece.
 4. Guardá la URL en un gestor de contraseñas; contiene credenciales de la base.
 
@@ -50,7 +50,7 @@ Neon tiene un plan gratuito, pero sus límites pueden cambiar y no equivale a un
 
    No agregues el prefijo `NEXT_PUBLIC_` a ninguna de estas variables. No pegues secretos en el código ni en GitHub. Dejá `Preview` sin acceso a la base de producción; si necesitás probar previews, asignales una branch o base de prueba y sus propias variables. Las variables nuevas o modificadas requieren un nuevo despliegue.
 
-   En el primer inicio de sesión, usá el usuario `admin` y la contraseña de `ADMIN_PASSWORD`. La contraseña queda almacenada como hash en la tabla `usuarios`; desde **Administrar usuarios**, el administrador puede crear otras cuentas y cambiar sus contraseñas.
+   En el primer inicio de sesión, usá el usuario `admin` y la contraseña de `ADMIN_PASSWORD`. La contraseña queda almacenada como hash en la tabla `usuarios`; cada usuario puede cambiarla desde **Cambiar clave**. Las contraseñas no vencen. Al restablecer una cuenta desde **Administrar usuarios**, la nueva clave es temporal y debe cambiarse en el siguiente ingreso, sin correo electrónico.
 
 6. Conservá los comandos detectados por Vercel: instalación con npm y build con `npm run build`. Elegí **Deploy**.
 7. Esperá el resultado en **Deployments**. Si falla, abrí los registros del build; verificá primero que `package-lock.json` esté en GitHub, que la raíz del proyecto sea correcta y que las variables estén en el entorno que estás desplegando.

@@ -45,8 +45,12 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .breadcrumb { display: flex; align-items: center; gap: 11px; color: #909a93; font-size: 11px; }
 .breadcrumb strong { color: #405048; font-weight: 600; }
 .breadcrumb-separator { color: #c3c9c4; }
-.topbar-user { display: flex; align-items: center; gap: 8px; color: #56645c; font-size: 11px; }
-.topbar-user > svg { color: #9da69f; }
+.topbar-user { display: flex; align-items: center; gap: 10px; color: #56645c; font-size: 11px; }
+.topbar-user-info { display: flex; flex-direction: column; gap: 2px; }
+.topbar-user-info strong { color: #34453a; font-size: 11px; }
+.topbar-user-info small { color: #87918a; font-size: 10px; }
+.topbar-password-button { display: inline-flex; min-height: 32px; align-items: center; gap: 6px; padding: 0 9px; border: 1px solid #dbe1db; border-radius: 4px; background: white; color: #45554c; cursor: pointer; font-size: 10px; }
+.topbar-password-button:hover { border-color: #aebfb2; background: #f9fbf8; }
 .user-avatar { display: grid; width: 27px; height: 27px; place-items: center; border: 1px solid #dfe5df; border-radius: 50%; background: #f2f5f0; color: var(--green); }
 .content-area { max-width: 1440px; margin: 0 auto; padding: 40px 42px 25px; }
 .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
@@ -178,6 +182,13 @@ tbody tr:last-child td { border-bottom: 0; }
 .login-form label { display: block; margin-bottom: 7px; color: #5f6e64; font-size: 10px; font-weight: 600; }
 .login-form input { width: 100%; height: 41px; padding: 0 11px; border: 1px solid #dce4dc; border-radius: 4px; background: rgba(255,255,255,.87); }
 .login-form .button { margin-top: 12px; }
+.password-change-form { z-index: 1; display: flex; width: 100%; flex-direction: column; gap: 12px; }
+.password-change-form .field { width: 100%; }
+.password-change-form .modal-actions { margin-top: 3px; }
+.password-change-modal { width: min(100%, 470px); }
+.password-change-identity { margin: 0 0 16px; color: #78827c; font-size: 12px; }
+.password-change-identity strong { color: #34453a; }
+.password-logout { z-index: 1; margin-top: 12px; }
 .gate-foot { z-index: 1; display: flex; align-items: center; gap: 7px; margin-top: 28px; color: #89948c; font-size: 10px; }
 .gate-foot svg { color: #62846b; }
 .setup-copy { max-width: 400px; margin-bottom: 20px; line-height: 1.7; }
@@ -207,8 +218,15 @@ tbody tr:last-child td { border-bottom: 0; }
 .report-error { display: flex; align-items: center; gap: 8px; margin: 24px 0; color: #ad5149; font-size: 14px; }
 .users-page { min-height: 100vh; padding: 24px; background: var(--paper); }
 .users-toolbar { display: flex; max-width: 1000px; align-items: center; justify-content: space-between; gap: 12px; margin: 0 auto 22px; }
-.users-toolbar > span { display: inline-flex; align-items: center; gap: 7px; color: #708077; font-size: 12px; }
-.users-toolbar > span svg { color: var(--green); }
+.account-identity-controls { display: flex; min-width: 0; align-items: center; justify-content: flex-end; gap: 12px; }
+.account-identity-user { display: flex; min-width: 0; align-items: center; gap: 7px; color: var(--green); }
+.account-identity-user > span { display: flex; min-width: 0; flex-direction: column; gap: 2px; }
+.account-identity-user strong { overflow: hidden; color: #34453a; font-size: 11px; text-overflow: ellipsis; }
+.account-identity-user small { color: #87918a; font-size: 10px; }
+.account-change-link { display: inline-flex; min-height: 34px; align-items: center; gap: 6px; padding: 0 9px; border: 1px solid #dbe1db; border-radius: 4px; background: white; color: #45554c; font-size: 10px; text-decoration: none; white-space: nowrap; }
+.account-change-link:hover { border-color: #aebfb2; background: #f9fbf8; }
+.account-password-required { color: #9a6b2e; font-size: 10px; }
+.account-identity-error { color: #ad5149; font-size: 10px; }
 .users-content { max-width: 1000px; margin: 0 auto; padding: 30px; border: 1px solid var(--line); border-radius: 5px; background: #fff; }
 .users-heading { margin-bottom: 27px; }
 .users-mark { display: grid; width: 40px; height: 40px; place-items: center; margin-bottom: 20px; border-radius: 10px 10px 10px 3px; background: var(--green); color: white; }
@@ -232,6 +250,7 @@ tbody tr:last-child td { border-bottom: 0; }
 .user-card-heading strong { color: #334139; font-size: 14px; }
 .user-active, .user-inactive { padding: 4px 8px; border-radius: 12px; background: var(--green-soft); color: #3b7657; font-size: 10px; }
 .user-inactive { background: var(--red-soft); color: var(--red); }
+.user-password-required { padding: 4px 8px; border-radius: 12px; background: #fbf1dc; color: #9a6b2e; font-size: 10px; }
 .user-card-controls { display: flex; align-items: end; gap: 12px; margin-top: 13px; }
 .user-card-controls .field { width: min(230px, 100%); }
 .user-reset-form { display: flex; align-items: end; gap: 12px; margin-top: 13px; padding-top: 13px; border-top: 1px solid #edf0ec; }
@@ -378,7 +397,10 @@ tbody tr:last-child td { border-bottom: 0; }
   .topbar { height: 53px; justify-content: flex-start; gap: 11px; padding: 0 16px; }
   .mobile-menu { display: grid; width: 29px; height: 29px; }
   .topbar-user { margin-left: auto; }
-  .topbar-user > span:last-of-type, .topbar-user > svg { display: none; }
+  .topbar-user { gap: 6px; }
+  .topbar-user-info strong { font-size: 10px; }
+  .topbar-user-info small { font-size: 9px; }
+  .topbar-password-button { min-height: 30px; gap: 4px; padding: 0 6px; font-size: 9px; }
   .content-area { padding: 30px 17px 20px; }
   .page-heading { align-items: flex-start; flex-direction: column; gap: 16px; }
   .page-heading h1 { font-size: 32px; }
@@ -439,6 +461,9 @@ tbody tr:last-child td { border-bottom: 0; }
   .users-content { padding: 20px; }
   .collection-page { padding: 14px; }
   .collection-content { padding: 20px; }
+  .collection-toolbar, .report-toolbar, .users-toolbar { align-items: stretch; flex-wrap: wrap; }
+  .collection-toolbar .account-identity-controls, .report-toolbar .account-identity-controls,
+  .users-toolbar .account-identity-controls { width: 100%; justify-content: space-between; }
   .renditions-page, .collection-report-page { padding: 14px; }
   .renditions-content, .collection-report-content { padding: 20px; }
   .renditions-toolbar, .collection-report-toolbar { align-items: stretch; flex-wrap: wrap; }

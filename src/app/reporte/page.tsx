@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, CircleAlert, Printer } from "lucide-react";
 import type { Member } from "@/lib/types";
+import { AccountIdentity } from "@/app/account-identity";
 
 export default function ReportPage() {
   const [members, setMembers] = useState<Member[]>([]);
@@ -53,6 +54,7 @@ export default function ReportPage() {
         <button className="report-print-button" onClick={() => window.print()} disabled={loading || Boolean(error)}>
           <Printer size={16} />Imprimir / Guardar PDF
         </button>
+        <AccountIdentity />
       </div>
       <section className="report-content">
         <header className="report-heading">

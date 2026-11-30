@@ -4,6 +4,7 @@ import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, CircleAlert, Printer } from "lucide-react";
 import { paymentPeriods } from "@/lib/payments";
+import { AccountIdentity } from "@/app/account-identity";
 
 type PeriodSummary = {
   period: number;
@@ -144,6 +145,7 @@ export default function CollectionReportsPage() {
         <button type="button" className="report-print-button" onClick={() => window.print()} disabled={loading || !report}>
           <Printer size={16} />Imprimir / Guardar PDF
         </button>
+        <AccountIdentity />
       </header>
       <section className="collection-report-content">
         <header className="collection-report-heading">

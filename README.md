@@ -21,7 +21,7 @@ Para desplegar en Vercel, seguí la [guía de publicación](GUIA-VERCEL.md).
 
 No publiques `.env.local` ni compartas la URL de conexión. En producción, cargá esas variables en el servicio de alojamiento; no las agregues al código del navegador.
 
-El primer inicio de sesión crea la cuenta `admin` usando `ADMIN_PASSWORD`. Después, el administrador puede crear usuarios de consulta, secretaría y administración desde **Administrar usuarios**. Si la base ya existía, volvé a ejecutar `db/schema.sql` para crear la tabla de usuarios; el esquema conserva los socios existentes.
+El primer inicio de sesión crea la cuenta `admin` usando `ADMIN_PASSWORD`. Después, el administrador puede crear usuarios de consulta, secretaría, cobrador y administración desde **Administrar usuarios**. Cada usuario ve su nombre y rol y puede cambiar su contraseña con la contraseña actual. Las contraseñas no vencen; el administrador puede restablecer una con una clave temporal que debe cambiarse en el siguiente ingreso. No se envían correos. Si la base ya existía, volvé a ejecutar `db/schema.sql` para incorporar la marca de cambio obligatorio; el esquema conserva los socios existentes.
 
 ## Importar la planilla
 

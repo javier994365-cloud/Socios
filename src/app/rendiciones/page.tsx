@@ -3,6 +3,7 @@
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { ArrowLeft, Check, CircleAlert, Download, FileCheck2, HandCoins } from "lucide-react";
+import { AccountIdentity } from "@/app/account-identity";
 
 type Summary = {
   id: string;
@@ -285,6 +286,7 @@ export default function RenditionsPage() {
       <header className="renditions-toolbar">
         <Link href="/" className="report-back"><ArrowLeft size={16} />Volver al padrón</Link>
         <Link href="/informes/cobranza" className="report-back">Informes anuales</Link>
+        <AccountIdentity />
       </header>
       <section className="renditions-content">
         <div className="renditions-heading">

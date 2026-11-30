@@ -12,7 +12,11 @@ export async function GET(request: NextRequest) {
     return NextResponse.json({
       configured,
       authenticated: Boolean(user),
-      user: user ? { username: user.username, role: user.role } : null,
+      user: user ? {
+        username: user.username,
+        role: user.role,
+        mustChangePassword: user.mustChangePassword,
+      } : null,
     });
   } catch (error) {
     console.error("No se pudo verificar la sesión:", error);

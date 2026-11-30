@@ -12,7 +12,8 @@ export async function GET(request: NextRequest) {
   if (!authorization.authorized) return authorization.response;
   try {
     const users = await getDb()`
-      SELECT id, username, role, active, created_at AS "createdAt"
+      SELECT id, username, role, active,
+        must_change_password AS "mustChangePassword", created_at AS "createdAt"
       FROM usuarios ORDER BY username
     `;
     return NextResponse.json(users);
@@ -47,7 +48,8 @@ export async function POST(request: NextRequest) {
     const users = await getDb()`
       INSERT INTO usuarios (username, password_hash, role)
       VALUES (${username}, ${hashPassword(password)}, ${body.role})
-      RETURNING id, username, role, active, created_at AS "createdAt"
+      RETURNING id, username, role, active,
+        must_change_password AS "mustChangePassword", created_at AS "createdAt"
     `;
     return NextResponse.json(users[0], { status: 201 });
   } catch (error) {

@@ -27,6 +27,7 @@ export type AppUser = {
   username: string;
   role: UserRole;
   active: boolean;
+  mustChangePassword: boolean;
   createdAt: string;
 };
 

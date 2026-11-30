@@ -2,8 +2,9 @@
 
 import { useEffect, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CircleAlert, ShieldCheck, UserRound, Users } from "lucide-react";
+import { ArrowLeft, CircleAlert, UserRound, Users } from "lucide-react";
 import { userRoles, type AppUser, type UserRole } from "@/lib/types";
+import { AccountIdentity } from "@/app/account-identity";
 
 function roleLabel(role: UserRole) {
   if (role === "administrador") return "Administrador";
@@ -100,6 +101,7 @@ export default function UsersPage() {
     if (saved) {
       setResettingUser(null);
       setNewPassword("");
+      setNotice("Clave temporal asignada. El usuario deberá cambiarla al iniciar sesión.");
     }
   }
 
@@ -107,7 +109,7 @@ export default function UsersPage() {
     <main className="users-page">
       <header className="users-toolbar">
         <Link href="/" className="report-back"><ArrowLeft size={16} />Volver al padrón</Link>
-        <span><ShieldCheck size={16} /> Solo administradores</span>
+        <AccountIdentity />
       </header>
       <section className="users-content">
         <div className="users-heading">
@@ -154,7 +156,8 @@ export default function UsersPage() {
           {!loading && users.length > 0 && <div className="users-list">
             {users.map((user) => <article className="user-card" key={user.id}>
               <div className="user-card-heading">
-                <div><strong>{user.username}</strong><span className={user.active ? "user-active" : "user-inactive"}>{user.active ? "Activo" : "Desactivado"}</span></div>
+                <div><strong>{user.username}</strong><span className={user.active ? "user-active" : "user-inactive"}>{user.active ? "Activo" : "Desactivado"}</span>
+                  {user.mustChangePassword && <span className="user-password-required">Debe cambiar clave</span>}</div>
                 <button className="button button-quiet" onClick={() => void updateUser(user.id, { active: !user.active })}>
                   {user.active ? "Desactivar" : "Activar"}
                 </button>
@@ -178,11 +181,11 @@ export default function UsersPage() {
               </div>
               {resettingUser === user.id && <form className="user-reset-form" onSubmit={resetPassword}>
                 <label className="field">
-                  <span>Nueva contraseña (mínimo 12 caracteres)</span>
+                  <span>Clave temporal (mínimo 12 caracteres)</span>
                   <input type="password" value={newPassword} onChange={(event) => setNewPassword(event.target.value)}
                     minLength={12} maxLength={256} autoComplete="new-password" required />
                 </label>
-                <button type="submit" className="button button-primary">Guardar contraseña</button>
+                <button type="submit" className="button button-primary">Asignar clave y exigir cambio</button>
               </form>}
             </article>)}
           </div>}

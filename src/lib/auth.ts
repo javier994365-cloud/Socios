@@ -14,6 +14,7 @@ export type SessionUser = {
   id: string;
   username: string;
   role: UserRole;
+  mustChangePassword: boolean;
 };
 
 export type AuthUser = SessionUser & {
@@ -92,7 +93,8 @@ export async function getSession(request: NextRequest): Promise<SessionUser | nu
   if (typeof payload.sub !== "string" || typeof payload.sessionVersion !== "number") return null;
 
   const users = await getDb()`
-    SELECT id, username, role, session_version AS "sessionVersion"
+    SELECT id, username, role, must_change_password AS "mustChangePassword",
+      session_version AS "sessionVersion"
     FROM usuarios
     WHERE id = ${payload.sub} AND active = TRUE
     LIMIT 1
@@ -104,12 +106,20 @@ export async function getSession(request: NextRequest): Promise<SessionUser | nu
     Number(user.sessionVersion) !== payload.sessionVersion
   ) return null;
 
-  return { id: String(user.id), username: String(user.username), role: user.role };
+  return {
+    id: String(user.id),
+    username: String(user.username),
+    role: user.role,
+    mustChangePassword: Boolean(user.mustChangePassword),
+  };
 }
+
+type AuthorizationOptions = { allowPasswordChangeRequired?: boolean };
 
 export async function authorize(
   request: NextRequest,
   allowedRoles?: readonly UserRole[],
+  options: AuthorizationOptions = {},
 ): Promise<AuthorizationResult> {
   let user: SessionUser | null;
   try {
@@ -123,6 +133,15 @@ export async function authorize(
   }
   if (!user) {
     return { authorized: false, response: NextResponse.json({ error: "No autorizado." }, { status: 401 }) };
+  }
+  if (user.mustChangePassword && !options.allowPasswordChangeRequired) {
+    return {
+      authorized: false,
+      response: NextResponse.json({
+        error: "Debés cambiar la contraseña temporal antes de continuar.",
+        code: "password_change_required",
+      }, { status: 403 }),
+    };
   }
   if (allowedRoles && !allowedRoles.includes(user.role)) {
     return { authorized: false, response: NextResponse.json({ error: "No tenés permisos para esta acción." }, { status: 403 }) };

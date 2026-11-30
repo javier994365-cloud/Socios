@@ -57,14 +57,20 @@ export async function PATCH(request: NextRequest, context: { params: Promise<{ i
     const changes: { column: string; value: unknown }[] = [];
     if (body.role !== undefined) changes.push({ column: "role", value: body.role });
     if (body.active !== undefined) changes.push({ column: "active", value: body.active });
-    if (body.password !== undefined) changes.push({ column: "password_hash", value: hashPassword(body.password) });
+    if (body.password !== undefined) {
+      changes.push(
+        { column: "password_hash", value: hashPassword(body.password) },
+        { column: "must_change_password", value: true },
+      );
+    }
     const values = changes.map((change) => change.value);
     const assignments = changes.map((change, index) => `${change.column} = $${index + 1}`);
     assignments.push("session_version = session_version + 1", "updated_at = NOW()");
     values.push(id);
     const updated = await db.query(
       `UPDATE usuarios SET ${assignments.join(", ")} WHERE id = $${values.length}
-       RETURNING id, username, role, active, created_at AS "createdAt"`,
+       RETURNING id, username, role, active,
+         must_change_password AS "mustChangePassword", created_at AS "createdAt"`,
       values,
     );
     if (!updated.length) return NextResponse.json({ error: "No se encontró el usuario." }, { status: 404 });

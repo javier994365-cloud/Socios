@@ -3,14 +3,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowDownToLine, ArrowLeft, ArrowRight, BadgePlus, Check, ChevronDown, CircleAlert, CreditCard,
-  FileSpreadsheet, Filter, LogOut, Menu, Plus, Printer, Search, ShieldCheck, UserRound, Users, X,
+  ArrowDownToLine, ArrowLeft, ArrowRight, BadgePlus, Check, CircleAlert, CreditCard,
+  FileSpreadsheet, Filter, KeyRound, LogOut, Menu, Plus, Printer, Search, ShieldCheck, UserRound, Users, X,
 } from "lucide-react";
 import { blankMember, type Member, type MemberInput, type UserRole } from "@/lib/types";
 
 type SessionState = "loading" | "setup" | "login" | "ready";
 type Dialog = "member" | "import" | null;
-type SessionUser = { username: string; role: UserRole };
+type SessionUser = { username: string; role: UserRole; mustChangePassword: boolean };
 
 function roleLabel(role: UserRole) {
   if (role === "administrador") return "Administrador";
@@ -92,6 +92,97 @@ function LoginScreen({ onLogin }: { onLogin: (user: SessionUser) => void }) {
       </form>
       <p className="gate-foot"><ShieldCheck size={14} /> Acceso privado para la comisión</p>
     </main>
+  );
+}
+
+function PasswordChangeForm({ user, forced, onClose, onChanged, onLogout }: {
+  user: SessionUser;
+  forced: boolean;
+  onClose?: () => void;
+  onChanged: () => void;
+  onLogout?: () => void;
+}) {
+  const [currentPassword, setCurrentPassword] = useState("");
+  const [newPassword, setNewPassword] = useState("");
+  const [confirmation, setConfirmation] = useState("");
+  const [error, setError] = useState("");
+  const [busy, setBusy] = useState(false);
+
+  async function submit(event: React.FormEvent<HTMLFormElement>) {
+    event.preventDefault();
+    setError("");
+    if (newPassword !== confirmation) {
+      setError("Las contraseñas nuevas no coinciden.");
+      return;
+    }
+    setBusy(true);
+    try {
+      const response = await fetch("/api/auth/change-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ currentPassword, newPassword }),
+      });
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? "No se pudo cambiar la contraseña.");
+      onChanged();
+    } catch (changeError) {
+      setError(changeError instanceof Error ? changeError.message : "No se pudo cambiar la contraseña.");
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  const form = (
+    <form className="password-change-form" onSubmit={submit}>
+      <label className="field">
+        <span>Contraseña actual</span>
+        <input type="password" autoComplete="current-password" value={currentPassword}
+          onChange={(event) => setCurrentPassword(event.target.value)} minLength={1} maxLength={256} required />
+      </label>
+      <label className="field">
+        <span>Nueva contraseña (mínimo 12 caracteres)</span>
+        <input type="password" autoComplete="new-password" value={newPassword}
+          onChange={(event) => setNewPassword(event.target.value)} minLength={12} maxLength={256} required />
+      </label>
+      <label className="field">
+        <span>Repetir nueva contraseña</span>
+        <input type="password" autoComplete="new-password" value={confirmation}
+          onChange={(event) => setConfirmation(event.target.value)} minLength={12} maxLength={256} required />
+      </label>
+      {error && <p className="form-error" role="alert">{error}</p>}
+      <div className="modal-actions">
+        {!forced && <button type="button" className="button button-quiet" onClick={onClose}>Cancelar</button>}
+        <button type="submit" className={`button button-primary${forced ? " full-button" : ""}`} disabled={busy}>
+          {busy ? "Guardando…" : forced ? "Cambiar contraseña y continuar" : "Guardar contraseña"}
+        </button>
+      </div>
+    </form>
+  );
+
+  if (forced) {
+    return (
+      <main className="gate-screen">
+        <div className="gate-mark"><KeyRound size={22} /></div>
+        <p className="eyebrow">SEGURIDAD DE LA CUENTA</p>
+        <h1>Cambiá tu contraseña</h1>
+        <p className="gate-copy">Hola, {user.username} ({roleLabel(user.role)}). La clave temporal debe cambiarse antes de continuar.</p>
+        {form}
+        <button type="button" className="button button-quiet password-logout" onClick={onLogout}>Cerrar sesión</button>
+      </main>
+    );
+  }
+
+  return (
+    <div className="modal-backdrop" role="presentation" onMouseDown={(event) => event.target === event.currentTarget && onClose?.()}>
+      <section className="modal password-change-modal" role="dialog" aria-modal="true" aria-labelledby="password-change-title">
+        <div className="modal-head">
+          <div><p className="eyebrow">SEGURIDAD DE LA CUENTA</p><h2 id="password-change-title">Cambiar contraseña</h2></div>
+          <button className="icon-button" onClick={onClose} aria-label="Cerrar"><X size={19} /></button>
+        </div>
+        <p className="password-change-identity">Usuario: <strong>{user.username}</strong> · {roleLabel(user.role)}</p>
+        {form}
+      </section>
+    </div>
   );
 }
 
@@ -337,6 +428,7 @@ export default function Home() {
   const [selected, setSelected] = useState<Member | null>(null);
   const [loadError, setLoadError] = useState("");
   const [mobileNav, setMobileNav] = useState(false);
+  const [passwordDialogOpen, setPasswordDialogOpen] = useState(false);
 
   async function loadMembers() {
     setLoadError("");
@@ -366,7 +458,7 @@ export default function Home() {
       } else if (result.authenticated && result.user) {
         setCurrentUser(result.user);
         setSession("ready");
-        await loadMembers();
+        if (!result.user.mustChangePassword) await loadMembers();
       } else {
         setCurrentUser(null);
         setSession("login");
@@ -419,11 +511,20 @@ export default function Home() {
     }
   }, [session, members, membersLoaded, loadError]);
 
+  useEffect(() => {
+    if (session !== "ready" || !currentUser || currentUser.mustChangePassword) return;
+    const url = new URL(window.location.href);
+    if (url.searchParams.get("changePassword") !== "1") return;
+    window.history.replaceState(null, "", url.pathname);
+    setPasswordDialogOpen(true);
+  }, [session, currentUser]);
+
   async function logout() {
     await fetch("/api/auth/logout", { method: "POST" });
     setCurrentUser(null);
     setSession("login");
     setMembers([]);
+    setPasswordDialogOpen(false);
   }
 
   function exportMembers() {
@@ -445,8 +546,13 @@ export default function Home() {
   if (session === "login") return <LoginScreen onLogin={(user) => {
     setCurrentUser(user);
     setSession("ready");
-    loadMembers();
+    if (!user.mustChangePassword) loadMembers();
   }} />;
+  if (currentUser?.mustChangePassword) return <PasswordChangeForm user={currentUser} forced
+    onChanged={() => {
+      setCurrentUser((current) => current ? { ...current, mustChangePassword: false } : current);
+      void loadMembers();
+    }} onLogout={logout} />;
 
   return (
     <main className="app-shell">
@@ -470,7 +576,13 @@ export default function Home() {
         <header className="topbar">
           <button className="icon-button mobile-menu" onClick={() => setMobileNav((value) => !value)} aria-label="Abrir menú"><Menu size={20} /></button>
           <div className="breadcrumb"><span>Gestión</span><span className="breadcrumb-separator">/</span><strong>Socios</strong></div>
-          <div className="topbar-user"><span className="user-avatar"><UserRound size={16} /></span><span>{currentUser ? roleLabel(currentUser.role) : ""}</span><ChevronDown size={14} /></div>
+          <div className="topbar-user">
+            <span className="user-avatar"><UserRound size={16} /></span>
+            <span className="topbar-user-info"><strong>{currentUser?.username}</strong><small>{currentUser ? roleLabel(currentUser.role) : ""}</small></span>
+            <button type="button" className="topbar-password-button" onClick={() => setPasswordDialogOpen(true)}>
+              <KeyRound size={15} />Cambiar clave
+            </button>
+          </div>
         </header>
 
         <section className="content-area">
@@ -528,6 +640,12 @@ export default function Home() {
       </div>
       {dialog === "member" && <MemberDialog member={selected} canEdit={canEditMembers} onClose={() => setDialog(null)} onSaved={() => { setDialog(null); loadMembers(); }} />}
       {dialog === "import" && canImportMembers && <ImportDialog onClose={() => setDialog(null)} onImported={loadMembers} />}
+      {passwordDialogOpen && currentUser && <PasswordChangeForm user={currentUser} forced={false}
+        onClose={() => setPasswordDialogOpen(false)}
+        onChanged={() => {
+          setCurrentUser((user) => user ? { ...user, mustChangePassword: false } : user);
+          setPasswordDialogOpen(false);
+        }} />}
     </main>
   );
 }
