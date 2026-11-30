@@ -22,7 +22,7 @@ Esta guía publica la aplicación y conecta el servidor a PostgreSQL en Neon. No
 ## Crear la base en Neon
 
 1. Creá un proyecto y una base en Neon.
-2. Abrí **SQL Editor** y ejecutá el contenido de `db/schema.sql`. Si ya tenías una base, volvé a ejecutar el esquema actualizado para crear la tabla de usuarios; las tablas de socios existentes se conservan.
+2. Abrí **SQL Editor** y ejecutá el contenido de `db/schema.sql`. Si ya tenías una base, volvé a ejecutar el esquema actualizado para incorporar la cobranza, recibos y el rol Cobrador; las tablas de socios existentes se conservan.
 3. Desde **Connect**, elegí la branch, el rol y la base que usará la aplicación. Copiá la URL de conexión completa, con SSL. Para una aplicación serverless, preferí la URL con pooler si Neon la ofrece.
 4. Guardá la URL en un gestor de contraseñas; contiene credenciales de la base.
 

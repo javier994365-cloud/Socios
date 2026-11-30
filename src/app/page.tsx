@@ -3,7 +3,7 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
-  ArrowDownToLine, ArrowLeft, ArrowRight, BadgePlus, Check, ChevronDown, CircleAlert,
+  ArrowDownToLine, ArrowLeft, ArrowRight, BadgePlus, Check, ChevronDown, CircleAlert, CreditCard,
   FileSpreadsheet, Filter, LogOut, Menu, Plus, Printer, Search, ShieldCheck, UserRound, Users, X,
 } from "lucide-react";
 import { blankMember, type Member, type MemberInput, type UserRole } from "@/lib/types";
@@ -14,6 +14,7 @@ type SessionUser = { username: string; role: UserRole };
 
 function roleLabel(role: UserRole) {
   if (role === "administrador") return "Administrador";
+  if (role === "cobrador") return "Cobrador";
   if (role === "secretaria") return "Secretaría";
   return "Consulta";
 }
@@ -373,9 +374,12 @@ export default function Home() {
   const activeCount = members.filter((member) => !member.fechaBaja).length;
   const inactiveCount = members.length - activeCount;
   const isAdministrator = currentUser?.role === "administrador";
+  const canCharge = isAdministrator || currentUser?.role === "cobrador";
   const canImportMembers = isAdministrator;
-  const canEditMembers = isAdministrator || currentUser?.role === "secretaria";
-  const canSeeReport = canEditMembers;
+  const canCreateMembers = isAdministrator || currentUser?.role === "secretaria";
+  const canEditMembers = canCreateMembers || currentUser?.role === "cobrador";
+  const canExportMembers = canCreateMembers;
+  const canSeeReport = canExportMembers;
   const filtered = useMemo(() => {
     const needle = query.trim().toLocaleLowerCase("es-AR");
     return members.filter((member) => {
@@ -432,6 +436,7 @@ export default function Home() {
         <div className="side-label">GESTIÓN</div>
         <button className="nav-item nav-item-active" onClick={() => setMobileNav(false)}><Users size={17} />Padrón de socios<span className="nav-count">{members.length}</span></button>
         {canImportMembers && <button className="nav-item" onClick={() => { setDialog("import"); setMobileNav(false); }}><ArrowDownToLine size={17} />Importar Planilla</button>}
+        {canCharge && <Link className="nav-item" href="/cobranza" onClick={() => setMobileNav(false)}><CreditCard size={17} />Cobranza</Link>}
         {canSeeReport && <Link className="nav-item" href="/reporte" onClick={() => setMobileNav(false)}><Printer size={17} />Listado de Socios Activos</Link>}
         {isAdministrator && <Link className="nav-item" href="/usuarios" onClick={() => setMobileNav(false)}><UserRound size={17} />Administrar usuarios</Link>}
         <div className="sidebar-bottom">
@@ -451,8 +456,8 @@ export default function Home() {
           <div className="page-heading">
             <div><p className="eyebrow">REGISTRO INSTITUCIONAL</p><h1>Padrón de socios</h1><p className="page-subtitle">{canEditMembers ? "Altas, datos y estado de membresía en un solo lugar." : "Consulta del padrón de socios en modo solo lectura."}</p></div>
             <div className="heading-actions">
-              {canEditMembers && <button className="button button-outline" onClick={exportMembers} disabled={!filtered.length}><ArrowDownToLine size={16} />Exportar</button>}
-              {canEditMembers && <button className="button button-primary" onClick={openNew}><Plus size={17} />Nuevo socio</button>}
+              {canExportMembers && <button className="button button-outline" onClick={exportMembers} disabled={!filtered.length}><ArrowDownToLine size={16} />Exportar</button>}
+              {canCreateMembers && <button className="button button-primary" onClick={openNew}><Plus size={17} />Nuevo socio</button>}
             </div>
           </div>
 
@@ -493,7 +498,7 @@ export default function Home() {
                   </tr>)}
                 </tbody>
               </table>
-              {!filtered.length && <div className="empty-state"><div className="empty-icon"><Users size={21} /></div><h3>{query || filter !== "all" ? "No hay resultados" : "El padrón empieza acá"}</h3><p>{query || filter !== "all" ? "Probá con otro término o cambiá el filtro." : canImportMembers ? "Agregá un socio o importá los datos de tu planilla." : canEditMembers ? "Agregá un socio para completar el padrón." : "No hay socios para mostrar."}</p>{canEditMembers && !query && filter === "all" && <button className="button button-primary" onClick={openNew}><Plus size={16} />Nuevo socio</button>}</div>}
+              {!filtered.length && <div className="empty-state"><div className="empty-icon"><Users size={21} /></div><h3>{query || filter !== "all" ? "No hay resultados" : "El padrón empieza acá"}</h3><p>{query || filter !== "all" ? "Probá con otro término o cambiá el filtro." : canImportMembers ? "Agregá un socio o importá los datos de tu planilla." : canCreateMembers ? "Agregá un socio para completar el padrón." : "No hay socios para mostrar."}</p>{canCreateMembers && !query && filter === "all" && <button className="button button-primary" onClick={openNew}><Plus size={16} />Nuevo socio</button>}</div>}
             </div>
             <div className="table-footer"><span>Mostrando {filtered.length} de {members.length} socios</span><div className="pagination"><button disabled aria-label="Página anterior"><ArrowLeft size={15} /></button><span>1</span><button disabled aria-label="Página siguiente"><ArrowRight size={15} /></button></div></div>
           </section>

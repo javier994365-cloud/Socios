@@ -34,3 +34,54 @@ CREATE TABLE IF NOT EXISTS usuarios (
   created_at TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
+
+ALTER TABLE usuarios DROP CONSTRAINT IF EXISTS usuarios_role_check;
+ALTER TABLE usuarios ADD CONSTRAINT usuarios_role_check
+  CHECK (role IN ('consulta', 'cobrador', 'secretaria', 'administrador'));
+
+CREATE TABLE IF NOT EXISTS cuotas_anuales (
+  anio SMALLINT PRIMARY KEY CHECK (anio BETWEEN 1900 AND 2200),
+  importe NUMERIC(12, 2) NOT NULL CHECK (importe > 0),
+  actualizado_en TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS recibos (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  numero BIGINT GENERATED ALWAYS AS IDENTITY UNIQUE,
+  socio_id UUID NOT NULL REFERENCES socios(id),
+  anio SMALLINT NOT NULL CHECK (anio BETWEEN 1900 AND 2200),
+  fecha_pago DATE NOT NULL,
+  importe_bimestre NUMERIC(12, 2) NOT NULL CHECK (importe_bimestre > 0),
+  numero_socio INTEGER NOT NULL,
+  dni TEXT NOT NULL,
+  nombre_socio TEXT NOT NULL,
+  telefono TEXT NOT NULL DEFAULT '',
+  creado_por UUID NOT NULL REFERENCES usuarios(id),
+  creado_en TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+ALTER TABLE recibos ADD COLUMN IF NOT EXISTS telefono TEXT NOT NULL DEFAULT '';
+
+CREATE TABLE IF NOT EXISTS pagos (
+  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  socio_id UUID NOT NULL REFERENCES socios(id),
+  anio SMALLINT NOT NULL CHECK (anio BETWEEN 1900 AND 2200),
+  periodo SMALLINT NOT NULL CHECK (periodo BETWEEN 1 AND 6),
+  importe NUMERIC(12, 2) NOT NULL CHECK (importe > 0),
+  fecha_pago DATE NOT NULL,
+  recibo_id UUID NOT NULL REFERENCES recibos(id),
+  creado_en TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  UNIQUE (socio_id, anio, periodo)
+);
+
+CREATE INDEX IF NOT EXISTS pagos_socio_anio_idx ON pagos (socio_id, anio);
+
+CREATE TABLE IF NOT EXISTS recibo_periodos (
+  recibo_id UUID NOT NULL REFERENCES recibos(id),
+  periodo SMALLINT NOT NULL CHECK (periodo BETWEEN 1 AND 6),
+  estado TEXT NOT NULL CHECK (estado IN ('pagado', 'pendiente')),
+  fecha_pago DATE,
+  importe NUMERIC(12, 2) NOT NULL CHECK (importe > 0),
+  PRIMARY KEY (recibo_id, periodo),
+  CHECK ((estado = 'pagado' AND fecha_pago IS NOT NULL) OR (estado = 'pendiente' AND fecha_pago IS NULL))
+);

@@ -261,6 +261,65 @@ tbody tr:last-child td { border-bottom: 0; }
   .report-table tr { break-inside: avoid; }
 }
 
+.collection-page { min-height: 100vh; padding: 24px; background: var(--paper); }
+.collection-toolbar { display: flex; max-width: 1080px; align-items: center; justify-content: space-between; gap: 12px; margin: 0 auto 22px; }
+.collection-toolbar > span { display: inline-flex; align-items: center; gap: 7px; color: #708077; font-size: 12px; }
+.collection-toolbar > span svg { color: var(--green); }
+.collection-content { max-width: 1080px; margin: 0 auto; padding: 30px; border: 1px solid var(--line); border-radius: 5px; background: #fff; }
+.collection-heading { margin-bottom: 25px; }
+.collection-mark { display: grid; width: 40px; height: 40px; place-items: center; margin-bottom: 19px; border-radius: 10px 10px 10px 3px; background: var(--green); color: white; }
+.collection-heading .eyebrow { margin-bottom: 7px; }
+.collection-heading h1 { margin: 0; font-family: var(--serif); font-size: 31px; font-weight: 400; }
+.collection-heading > p:last-child { margin: 7px 0 0; color: #78827c; font-size: 13px; }
+.collection-message { display: flex; align-items: center; gap: 8px; margin: 12px 0; padding: 11px; border-radius: 4px; font-size: 12px; }
+.collection-error { border: 1px solid #efd6d2; background: #fff8f6; color: #9a4f45; }
+.collection-notice { border: 1px solid #d5e8d9; background: #f4faf4; color: #397454; }
+.fee-settings { margin: 20px 0 24px; padding: 18px; border: 1px solid #e3e9e2; border-radius: 5px; background: #fbfcfa; }
+.fee-settings h2, .history-heading h2 { margin: 0; color: #39483e; font-size: 15px; font-weight: 600; }
+.fee-settings > div > p, .history-heading p { margin: 5px 0 0; color: #849087; font-size: 12px; line-height: 1.5; }
+.fee-form { display: grid; grid-template-columns: minmax(100px, .7fr) minmax(160px, 1fr) auto; align-items: end; gap: 12px; margin-top: 15px; }
+.fee-locked-note { margin: 11px 0 0; color: #8a7353; font-size: 11px; }
+.collection-selector { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 13px; align-items: end; padding: 18px; border: 1px solid var(--line); border-radius: 5px; background: #fff; }
+.collection-search-input { display: flex; height: 39px; align-items: center; gap: 8px; padding: 0 10px; border: 1px solid #e0e6df; border-radius: 3px; color: #8c978f; }
+.collection-search-input input { width: 100%; min-width: 0; height: 100%; border: 0; outline: 0; color: var(--ink); }
+.collection-member-select select { height: 39px; padding: 0 9px; border: 1px solid #e0e6df; border-radius: 3px; background: white; color: #37463d; }
+.collection-member-summary { display: flex; grid-column: 1 / -1; flex-direction: column; gap: 4px; padding: 12px; border-radius: 4px; background: #f5f8f4; color: #718076; font-size: 12px; }
+.collection-member-summary strong { color: #34453a; font-size: 14px; }
+.collection-year-form { display: flex; align-items: end; gap: 10px; margin: 18px 0 0; }
+.collection-year-form .field { width: 170px; }
+.collection-empty { margin: 18px 0; color: #849087; font-size: 13px; }
+.account-section, .history-section { margin-top: 26px; padding-top: 22px; border-top: 1px solid var(--line); }
+.account-heading { display: flex; align-items: end; justify-content: space-between; gap: 15px; margin-bottom: 15px; }
+.account-heading .eyebrow { margin-bottom: 4px; }
+.account-heading h2 { margin: 0; font-family: var(--serif); font-size: 23px; font-weight: 400; }
+.account-fee { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; }
+.account-fee span { color: #87918a; font-size: 11px; }
+.account-fee strong { color: var(--green); font-size: 17px; }
+.period-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+.period-card { display: flex; min-height: 72px; align-items: center; gap: 11px; padding: 11px 13px; border: 1px solid #e2e8e1; border-radius: 4px; background: #fff; cursor: pointer; }
+.period-card input { width: 17px; height: 17px; accent-color: var(--green); }
+.period-card input:disabled { cursor: not-allowed; }
+.period-card.pagado { border-color: #d7e8d9; background: #f7fbf6; cursor: default; }
+.period-card-main { display: flex; flex: 1; flex-direction: column; gap: 5px; }
+.period-card-main strong { color: #3c4b42; font-size: 13px; }
+.period-card-main > span { color: #8b958d; font-size: 11px; }
+.period-card.pagado .period-card-main > span { color: #397454; font-weight: 600; }
+.period-card-detail { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; color: #506258; font-size: 12px; font-weight: 600; }
+.period-card-detail small { color: #87918a; font-size: 10px; font-weight: 400; }
+.payment-actions { display: flex; align-items: end; justify-content: space-between; gap: 15px; margin-top: 15px; padding: 14px; border: 1px solid #e7ebe5; border-radius: 4px; background: #fbfcfa; }
+.payment-actions .field { width: 170px; }
+.payment-actions p { margin: 0 auto 8px 0; color: #647168; font-size: 12px; }
+.receipt-download { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding: 12px; border: 1px solid #d5e8d9; border-radius: 4px; color: #397454; font-size: 12px; }
+.history-section { margin-top: 28px; }
+.history-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 13px; }
+.history-heading strong { color: #3c6049; }
+.history-table-wrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 4px; }
+.history-table { min-width: 680px; }
+.history-table th { height: 36px; font-size: 10px; }
+.history-table td { height: 43px; font-size: 12px; }
+.history-download { display: inline-flex; align-items: center; gap: 5px; padding: 5px 7px; border: 1px solid #dbe1db; border-radius: 3px; background: white; color: #45554c; cursor: pointer; font-size: 10px; }
+.history-download:disabled { cursor: wait; opacity: .6; }
+.history-footnote { margin: 9px 0 0; color: #8b958d; font-size: 10px; }
 @media (max-width: 1100px) {
   .topbar { padding-right: 28px; padding-left: 28px; }
   .content-area { padding-right: 28px; padding-left: 28px; }
@@ -284,6 +343,7 @@ tbody tr:last-child td { border-bottom: 0; }
   .heading-actions .button-primary { margin-left: auto; }
   .user-create-fields { grid-template-columns: repeat(2, minmax(0, 1fr)); }
   .users-content { padding: 22px; }
+  .collection-content { padding: 22px; }
   .stats-row { grid-template-columns: repeat(2, minmax(0, 1fr)); margin-top: 23px; }
   .stat-block { min-height: 82px; padding: 15px 11px 12px; }
   .stat-block:nth-child(2), .stat-block:nth-child(3) { border-right: 0; }
@@ -329,6 +389,14 @@ tbody tr:last-child td { border-bottom: 0; }
   .report-content { padding: 20px; }
   .users-page { padding: 14px; }
   .users-content { padding: 20px; }
+  .collection-page { padding: 14px; }
+  .collection-content { padding: 20px; }
+  .fee-form { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .fee-form .button { grid-column: 1 / -1; }
+  .payment-actions { align-items: stretch; flex-direction: column; }
+  .payment-actions .field { width: 100%; }
+  .payment-actions p { margin: 0; }
+  .payment-actions .button { width: 100%; }
   .user-create-fields { grid-template-columns: 1fr; }
   .user-create-fields .button { width: 100%; }
   .user-card-controls, .user-reset-form { align-items: stretch; flex-direction: column; }
@@ -339,6 +407,14 @@ tbody tr:last-child td { border-bottom: 0; }
   .stat-block { padding-right: 7px; padding-left: 7px; }
   .stat-value { font-size: 21px; }
   .form-grid { grid-template-columns: minmax(0, 1fr); gap: 10px; }
+  .collection-selector, .period-list { grid-template-columns: minmax(0, 1fr); }
+  .collection-member-summary { grid-column: auto; }
+  .collection-year-form { align-items: stretch; flex-direction: column; }
+  .collection-year-form .field { width: 100%; }
+  .collection-year-form .button { width: 100%; }
+  .account-heading { align-items: flex-start; flex-direction: column; }
+  .account-fee { align-items: flex-start; }
+  .receipt-download { align-items: stretch; flex-direction: column; }
   .field input, .field select { font-size: 13px; }
   .heading-actions { flex-wrap: wrap; }
   .heading-actions .button { flex: 1 1 135px; }

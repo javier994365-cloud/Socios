@@ -22,7 +22,7 @@ const memberColumns: Record<keyof MemberInput, string> = {
 };
 
 export async function PATCH(request: NextRequest, context: { params: Promise<{ id: string }> }) {
-  const authorization = await authorize(request, ["administrador", "secretaria"]);
+  const authorization = await authorize(request, ["administrador", "secretaria", "cobrador"]);
   if (!authorization.authorized) return authorization.response;
   const { id } = await context.params;
   const patch = parseMemberPatch(await request.json().catch(() => null));

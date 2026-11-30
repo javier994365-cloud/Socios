@@ -1,6 +1,6 @@
 # Padrón de socios
 
-Aplicación web para administrar el padrón de un centro de jubilados. Incluye acceso privado, consulta y edición de socios, exportación CSV e importación de CSV/XLSX con validación previa.
+Aplicación web para administrar el padrón y la cobranza de un centro de jubilados. Incluye acceso privado, consulta y edición de socios, exportación CSV e importación de CSV/XLSX con validación previa, registro de cuotas bimestrales por año e impresión de recibos PDF.
 
 Para aprender a usar las funciones del sistema, consultá el [manual para usuarios finales](MANUAL-USUARIO.md).
 
@@ -31,9 +31,11 @@ La importación está disponible solo para administradores. La vista previa indi
 
 ## Seguridad y operación
 
-Las cuentas tienen permisos diferenciados: consulta solo visualiza el padrón; secretaría puede crear y modificar socios y exportar datos; administración puede además importar planillas y gestionar usuarios. Las contraseñas individuales se almacenan con hash. Antes de cargar datos reales, activá HTTPS en el alojamiento y prepará una copia de respaldo periódica independiente de Neon. Probá también cómo restaurarla. El plan gratuito de Neon no incluye SLA y puede suspender el cómputo al agotar sus límites.
+Las cuentas tienen permisos diferenciados: consulta solo visualiza el padrón; secretaría puede crear y modificar socios y exportar datos; cobrador puede modificar fichas y registrar pagos; administración puede además importar planillas, configurar importes anuales y gestionar usuarios. Las contraseñas individuales se almacenan con hash. Antes de cargar datos reales, activá HTTPS en el alojamiento y prepará una copia de respaldo periódica independiente de Neon. Probá también cómo restaurarla. El plan gratuito de Neon no incluye SLA y puede suspender el cómputo al agotar sus límites.
 
-La aplicación conserva las bajas como historial y no tiene una función para borrar socios. No incluye limitación de intentos de inicio de sesión ni auditoría de cambios.
+En **Cobranza**, Administración configura un importe común para los seis bimestres de cada año. El importe queda bloqueado cuando se registra el primer pago de ese año. Cada pago conserva su importe y fecha; el sistema guarda el estado de los seis períodos en el recibo y permite descargarlo nuevamente desde el historial. El PDF se comparte manualmente por WhatsApp.
+
+La aplicación conserva las bajas como historial y no tiene una función para borrar socios. No incluye limitación de intentos de inicio de sesión ni auditoría general de cambios.
 
 ## Comprobaciones
 

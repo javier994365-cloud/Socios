@@ -8,7 +8,7 @@ import type { UserRole } from "@/lib/types";
 export const SESSION_COOKIE = "socios_session";
 
 const keyLength = 64;
-const validRoles = new Set<string>(["consulta", "secretaria", "administrador"]);
+const validRoles = new Set<string>(["consulta", "cobrador", "secretaria", "administrador"]);
 
 export type SessionUser = {
   id: string;

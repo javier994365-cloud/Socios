@@ -19,7 +19,7 @@ export type Member = {
 
 export type MemberInput = Omit<Member, "id">;
 
-export const userRoles = ["consulta", "secretaria", "administrador"] as const;
+export const userRoles = ["consulta", "cobrador", "secretaria", "administrador"] as const;
 export type UserRole = (typeof userRoles)[number];
 
 export type AppUser = {
@@ -28,6 +28,29 @@ export type AppUser = {
   role: UserRole;
   active: boolean;
   createdAt: string;
+};
+
+export type ReceiptPeriod = {
+  number: number;
+  label: string;
+  status: "pagado" | "pendiente";
+  amount: string;
+  paymentDate: string | null;
+};
+
+export type PaymentReceipt = {
+  id: string;
+  number: string;
+  year: number;
+  paymentDate: string;
+  bimonthlyAmount: string;
+  member: {
+    memberNumber: number;
+    dni: string;
+    name: string;
+    phone: string;
+  };
+  periods: ReceiptPeriod[];
 };
 
 export const blankMember: MemberInput = {

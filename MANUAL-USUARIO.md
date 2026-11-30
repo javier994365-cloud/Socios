@@ -110,9 +110,36 @@ Los roles disponibles son:
 
 - **Consulta:** puede ver y buscar en el padrón, pero no modificarlo ni exportarlo.
 - **Secretaría:** puede agregar y corregir fichas, exportar datos y consultar/imprimir el listado de activos.
-- **Administrador:** tiene además acceso a la importación de planillas y a la administración de usuarios.
+- **Cobrador:** puede corregir fichas y registrar pagos. No puede exportar datos, importar planillas ni administrar usuarios.
+- **Administrador:** tiene además acceso a la importación de planillas, a la administración de usuarios y a la configuración de los importes anuales.
 
 Al restablecer una contraseña, comunicásela directamente a la persona correspondiente. Si desactivás una cuenta, esa persona dejará de poder ingresar.
+
+## 11. Registrar cuotas y descargar un recibo
+
+Esta opción está disponible para Cobradores y Administración.
+
+### Preparar el importe del año
+
+Antes de registrar pagos de un año, Administración debe entrar en **Cobranza**, indicar el año y el importe por bimestre, y presionar **Guardar importe**. Ese valor se aplica a los seis períodos: enero-febrero, marzo-abril, mayo-junio, julio-agosto, septiembre-octubre y noviembre-diciembre.
+
+El importe se puede corregir mientras no haya pagos cargados para ese año. Después del primer pago queda fijado para conservar el historial.
+
+### Registrar un pago
+
+1. En el menú, presioná **Cobranza**.
+2. Buscá al socio por número, DNI o nombre y seleccionalo.
+3. El año actual aparece seleccionado. Si el pago corresponde a otro año, escribilo y presioná **Consultar año**.
+4. Revisá los seis períodos. Los ya pagados muestran el importe y la fecha; no se pueden volver a marcar.
+5. Marcá uno o varios períodos pendientes, revisá la fecha del pago y el total, y presioná **Registrar pago y descargar recibo**.
+6. El sistema guarda el pago y descarga un PDF con los datos del socio y el estado de los seis períodos. El archivo se nombra con el teléfono, apellido, nombre y fecha del cobro. Si la descarga no comienza, usá **Descargar recibo PDF**.
+7. Para enviarlo, adjuntá el archivo descargado en WhatsApp y elegí el contacto correcto. El envío no es automático.
+
+No cierres ni repitas la operación si aparece un error hasta comprobar el estado de los períodos. Un período se registra una sola vez para cada socio y año.
+
+### Consultar pagos anteriores
+
+Debajo de los períodos aparece el historial del socio, con año, bimestre, fecha, importe y número de recibo. El total abonado suma los pagos registrados de todos los años. Desde el historial también se puede volver a descargar cada recibo.
 
 ## Si algo no funciona
 
@@ -120,6 +147,7 @@ Al restablecer una contraseña, comunicásela directamente a la persona correspo
 - **No aparece una persona:** borrá la búsqueda y seleccioná **Todos**; también probá buscar por DNI o número de socio.
 - **No puedo guardar:** revisá el mensaje en pantalla, el número de socio, el DNI y las fechas. Si el mensaje indica que ya existe el número o DNI, buscá ese dato en el padrón antes de crear otra ficha.
 - **No puedo importar la planilla:** verificá que sea .xlsx o .csv, que tenga encabezados en la primera fila, que no exceda el tamaño o cantidad de filas permitidos y que incluya número de socio y DNI.
+- **No puedo cobrar:** verificá que Administración haya configurado el importe para ese año y que el período no aparezca ya como pagado.
 - **Aparece un aviso de conexión o de carga:** presioná **Reintentar** si aparece. Si el problema continúa, anotá el aviso y pedí ayuda a la persona encargada.
 
 No compartas tu contraseña. Si tenés dudas sobre un dato, consultá antes de guardarlo o importar la planilla.

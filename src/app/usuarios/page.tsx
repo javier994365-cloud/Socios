@@ -7,6 +7,7 @@ import { userRoles, type AppUser, type UserRole } from "@/lib/types";
 
 function roleLabel(role: UserRole) {
   if (role === "administrador") return "Administrador";
+  if (role === "cobrador") return "Cobrador";
   if (role === "secretaria") return "Secretaría";
   return "Consulta";
 }
