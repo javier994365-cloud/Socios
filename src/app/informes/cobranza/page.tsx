@@ -58,6 +58,7 @@ type ReportData = {
 };
 
 type UserRole = "administrador" | "secretaria" | "cobrador";
+type DetailOrder = "memberNumber" | "memberName";
 
 function money(value: string | number) {
   return new Intl.NumberFormat("es-AR", { style: "currency", currency: "ARS" }).format(Number(value));
@@ -81,6 +82,7 @@ export default function CollectionReportsPage() {
   const [yearText, setYearText] = useState(String(new Date().getFullYear()));
   const [year, setYear] = useState(new Date().getFullYear());
   const [report, setReport] = useState<ReportData | null>(null);
+  const [detailOrder, setDetailOrder] = useState<DetailOrder>("memberNumber");
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState("");
 
@@ -119,6 +121,19 @@ export default function CollectionReportsPage() {
       confirmedExpectedAmount: row?.confirmedExpectedAmount ?? "0",
     };
   }), [report]);
+
+  const sortedDetails = useMemo(() => {
+    const details = [...(report?.details ?? [])];
+    details.sort((a, b) => {
+      if (detailOrder === "memberName") {
+        const bySurname = (a.apellido ?? "").localeCompare(b.apellido ?? "", "es-AR", { sensitivity: "base" });
+        const byName = (a.nombre ?? "").localeCompare(b.nombre ?? "", "es-AR", { sensitivity: "base" });
+        return bySurname || byName || a.memberNumber - b.memberNumber || a.period - b.period;
+      }
+      return a.memberNumber - b.memberNumber || a.period - b.period;
+    });
+    return details;
+  }, [report?.details, detailOrder]);
 
   function consultYear(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -207,14 +222,25 @@ export default function CollectionReportsPage() {
           </section>
 
           <section className="collection-report-section">
-            <div className="renditions-section-heading"><div><h2>Pagos detallados</h2>
-              <p>{report.details.length} períodos cobrados en {report.year}, ordenados por bimestre y socio.</p>
-            </div></div>
-            {!report.details.length && <p className="collection-empty">No hay pagos registrados en este año.</p>}
-            {report.details.length > 0 && <div className="collection-report-table-wrap">
+            <div className="renditions-section-heading collection-report-detail-heading"><div><h2>Pagos detallados</h2>
+              <p>{sortedDetails.length} períodos cobrados en {report.year}, ordenados por {detailOrder === "memberNumber" ? "número de socio" : "apellido y nombre"}.</p>
+            </div>
+              <label className="field collection-report-sort">
+                <span>Ordenar por</span>
+                <select value={detailOrder} onChange={(event) => {
+                  const value = event.target.value;
+                  if (value === "memberNumber" || value === "memberName") setDetailOrder(value);
+                }}>
+                  <option value="memberNumber">Número de socio</option>
+                  <option value="memberName">Apellido y nombre</option>
+                </select>
+              </label>
+            </div>
+            {!sortedDetails.length && <p className="collection-empty">No hay pagos registrados en este año.</p>}
+            {sortedDetails.length > 0 && <div className="collection-report-table-wrap">
               <table className="collection-report-table collection-report-detail-table">
                 <thead><tr><th>Socio</th><th>DNI</th><th>Período</th><th>Fecha cobro</th><th>Importe</th><th>Cobrador</th><th>Recibo</th><th>Rendición</th></tr></thead>
-                <tbody>{report.details.map((item) => <tr key={item.id}>
+                <tbody>{sortedDetails.map((item) => <tr key={item.id}>
                   <td>{String(item.memberNumber).padStart(3, "0")} · {[item.apellido, item.nombre].filter(Boolean).join(", ") || "Sin nombre"}</td>
                   <td>{item.dni}</td><td>{paymentPeriods[item.period - 1]?.label}</td>
                   <td>{dateLabel(item.paymentDate)}</td><td>{money(item.amount)}</td>

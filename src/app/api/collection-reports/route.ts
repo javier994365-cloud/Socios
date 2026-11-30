@@ -34,7 +34,7 @@ export async function GET(request: NextRequest) {
       LEFT JOIN rendiciones rendition ON rendition.id = rp.rendicion_id
       WHERE p.anio = ${year}
         AND (${collectorId ?? null}::uuid IS NULL OR rec.creado_por = ${collectorId ?? null})
-      ORDER BY p.periodo, s.apellido, s.nombre, s.numero_socio
+      ORDER BY s.numero_socio, p.periodo
     `;
     const periodSummary = await db`
       SELECT p.periodo AS period, COUNT(*)::INTEGER AS "paymentCount",
