@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import { blankMember, type Member, type MemberInput, type UserRole } from "@/lib/types";
 
-type SessionState = "loading" | "setup" | "login" | "ready";
+type SessionState = "loading" | "setup" | "login" | "ready" | "error";
 type Dialog = "member" | "import" | null;
 type SessionUser = { username: string; role: UserRole; mustChangePassword: boolean };
 
@@ -417,8 +417,22 @@ function ImportDialog({ onClose, onImported }: { onClose: () => void; onImported
   );
 }
 
+function SessionErrorScreen({ message }: { message: string }) {
+  return (
+    <main className="setup-screen">
+      <div className="gate-mark"><CircleAlert size={22} /></div>
+      <p className="eyebrow">VERIFICACIÓN DE ACCESO</p>
+      <h1>No se pudo verificar la sesión.</h1>
+      <p className="setup-copy">{message}</p>
+      <p className="setup-copy">Si la aplicación se actualizó recientemente, verificá que el esquema actualizado esté aplicado en Neon y que el servicio tenga sus variables de entorno configuradas.</p>
+      <button className="button button-primary" onClick={() => window.location.reload()}>Volver a intentar</button>
+    </main>
+  );
+}
+
 export default function Home() {
   const [session, setSession] = useState<SessionState>("loading");
+  const [sessionError, setSessionError] = useState("");
   const [currentUser, setCurrentUser] = useState<SessionUser | null>(null);
   const [members, setMembers] = useState<Member[]>([]);
   const [membersLoaded, setMembersLoaded] = useState(false);
@@ -451,7 +465,11 @@ export default function Home() {
 
   useEffect(() => {
     let active = true;
-    fetch("/api/auth/session").then((response) => response.json()).then(async (result) => {
+    fetch("/api/auth/session").then(async (response) => {
+      const result = await response.json();
+      if (!response.ok) throw new Error(result.error ?? "No se pudo verificar la sesión.");
+      return result;
+    }).then(async (result) => {
       if (!active) return;
       if (!result.configured) {
         setSession("setup");
@@ -463,7 +481,12 @@ export default function Home() {
         setCurrentUser(null);
         setSession("login");
       }
-    }).catch(() => active && setSession("setup"));
+    }).catch((error: unknown) => {
+      if (active) {
+        setSessionError(error instanceof Error ? error.message : "No se pudo verificar la sesión.");
+        setSession("error");
+      }
+    });
     return () => { active = false; };
   }, []);
 
@@ -543,6 +566,7 @@ export default function Home() {
 
   if (session === "loading") return <main className="loading-screen"><span className="loading-dot" />Cargando padrón</main>;
   if (session === "setup") return <SetupScreen />;
+  if (session === "error") return <SessionErrorScreen message={sessionError} />;
   if (session === "login") return <LoginScreen onLogin={(user) => {
     setCurrentUser(user);
     setSession("ready");
