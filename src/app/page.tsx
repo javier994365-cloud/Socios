@@ -379,7 +379,7 @@ export default function Home() {
   const inactiveCount = members.length - activeCount;
   const isAdministrator = currentUser?.role === "administrador";
   const canReviewRenditions = isAdministrator || currentUser?.role === "secretaria";
-  const canCharge = isAdministrator || currentUser?.role === "cobrador";
+  const canCharge = isAdministrator || currentUser?.role === "cobrador" || currentUser?.role === "secretaria";
   const canImportMembers = isAdministrator;
   const canCreateMembers = isAdministrator || currentUser?.role === "secretaria";
   const canEditMembers = canCreateMembers || currentUser?.role === "cobrador";

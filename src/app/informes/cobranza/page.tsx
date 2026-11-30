@@ -140,7 +140,7 @@ export default function CollectionReportsPage() {
   return (
     <main className="collection-report-page">
       <header className="collection-report-toolbar">
-        <Link href="/rendiciones" className="report-back"><ArrowLeft size={16} />Volver a rendiciones</Link>
+        <Link href="/" className="report-back"><ArrowLeft size={16} />Volver al padrón</Link>
         <button type="button" className="report-print-button" onClick={() => window.print()} disabled={loading || !report}>
           <Printer size={16} />Imprimir / Guardar PDF
         </button>

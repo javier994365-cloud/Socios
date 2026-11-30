@@ -6,7 +6,7 @@ import { paymentPeriods } from "@/lib/payments";
 const uuidPattern = /^[0-9a-f]{8}-[0-9a-f]{4}-[1-8][0-9a-f]{3}-[89ab][0-9a-f]{3}-[0-9a-f]{12}$/i;
 
 export async function GET(request: NextRequest, context: { params: Promise<{ id: string }> }) {
-  const authorization = await authorize(request, ["administrador", "cobrador"]);
+  const authorization = await authorize(request, ["administrador", "secretaria", "cobrador"]);
   if (!authorization.authorized) return authorization.response;
   const { id } = await context.params;
   if (!uuidPattern.test(id)) return NextResponse.json({ error: "El recibo solicitado no es válido." }, { status: 400 });

@@ -312,7 +312,13 @@ tbody tr:last-child td { border-bottom: 0; }
 .payment-actions { display: flex; align-items: end; justify-content: space-between; gap: 15px; margin-top: 15px; padding: 14px; border: 1px solid #e7ebe5; border-radius: 4px; background: #fbfcfa; }
 .payment-actions .field { width: 170px; }
 .payment-actions p { margin: 0 auto 8px 0; color: #647168; font-size: 12px; }
+.whatsapp-opt-in { display: flex; max-width: 230px; align-items: flex-start; gap: 8px; color: #506258; font-size: 11px; }
+.whatsapp-opt-in input { margin: 2px 0 0; accent-color: var(--green); }
+.whatsapp-opt-in span { display: flex; flex-direction: column; gap: 3px; }
+.whatsapp-opt-in small { color: #87918a; font-size: 10px; line-height: 1.4; }
 .receipt-download { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding: 12px; border: 1px solid #d5e8d9; border-radius: 4px; color: #397454; font-size: 12px; }
+.whatsapp-message-actions { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 10px; padding: 12px; border: 1px solid #d5e8d9; border-radius: 4px; background: #f7fbf7; }
+.whatsapp-message-actions p { margin: 0; color: #647168; font-size: 11px; }
 .history-section { margin-top: 28px; }
 .history-heading { display: flex; align-items: center; justify-content: space-between; margin-bottom: 13px; }
 .history-heading strong { color: #3c6049; }
@@ -458,6 +464,9 @@ tbody tr:last-child td { border-bottom: 0; }
   .payment-actions .field { width: 100%; }
   .payment-actions p { margin: 0; }
   .payment-actions .button { width: 100%; }
+  .whatsapp-opt-in { max-width: none; }
+  .whatsapp-message-actions { align-items: stretch; flex-direction: column; }
+  .whatsapp-message-actions .button { width: 100%; }
   .user-create-fields { grid-template-columns: 1fr; }
   .user-create-fields .button { width: 100%; }
   .user-card-controls, .user-reset-form { align-items: stretch; flex-direction: column; }
