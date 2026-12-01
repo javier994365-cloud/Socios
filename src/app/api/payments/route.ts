@@ -143,10 +143,11 @@ export async function POST(request: NextRequest) {
     await db.transaction(queries);
 
     const headers = await db`
-      SELECT id, numero AS number, anio AS year, fecha_pago AS "paymentDate",
-        importe_bimestre AS "bimonthlyAmount", numero_socio AS "memberNumber",
-        dni, nombre_socio AS "memberName", telefono AS "memberPhone"
-      FROM recibos WHERE id = ${receiptId} LIMIT 1
+      SELECT r.id, r.numero AS number, r.anio AS year, r.fecha_pago AS "paymentDate",
+        r.importe_bimestre AS "bimonthlyAmount", r.numero_socio AS "memberNumber",
+        r.dni, r.nombre_socio AS "memberName", r.telefono AS "memberPhone",
+        COALESCE((SELECT SUM(p.importe)::text FROM pagos p WHERE p.recibo_id = r.id), '0') AS "totalReceived"
+      FROM recibos r WHERE r.id = ${receiptId} LIMIT 1
     `;
     const receiptPeriods = await db`
       SELECT periodo AS number, estado AS status, importe AS amount, fecha_pago AS "paymentDate"
@@ -162,6 +163,7 @@ export async function POST(request: NextRequest) {
         year: Number(headers[0].year),
         paymentDate: headers[0].paymentDate,
         bimonthlyAmount: String(headers[0].bimonthlyAmount),
+        totalReceived: String(headers[0].totalReceived),
         member: {
           memberNumber: Number(headers[0].memberNumber),
           dni: String(headers[0].dni),

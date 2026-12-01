@@ -45,6 +45,7 @@ export type PaymentReceipt = {
   year: number;
   paymentDate: string;
   bimonthlyAmount: string;
+  totalReceived: string;
   member: {
     memberNumber: number;
     dni: string;

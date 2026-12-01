@@ -92,7 +92,7 @@ async function downloadReceipt(receipt: PaymentReceipt) {
   document.text("RECIBO DE PAGO", left, 24);
   document.setFont("helvetica", "normal");
   document.setFontSize(10);
-  document.text("Centro de Jubilados", left, 32);
+  document.text("Centro de Jubilados Provinciales de Urdinarrain", left, 32);
   document.text(`Recibo N.º ${receipt.number}`, right, 24, { align: "right" });
   document.text(`Fecha de pago: ${dateLabel(receipt.paymentDate)}`, right, 31, { align: "right" });
   document.text(`Año: ${receipt.year}`, right, 38, { align: "right" });
@@ -107,19 +107,21 @@ async function downloadReceipt(receipt: PaymentReceipt) {
   document.text(`Apellido y nombre: ${receipt.member.name}`, left, 74);
   document.text(`Teléfono: ${receipt.member.phone || "Sin informar"}`, left, 81);
   document.text(`Importe por bimestre: ${money(receipt.bimonthlyAmount)}`, left, 88);
+  document.setFont("helvetica", "bold");
+  document.text(`Total recibido: ${money(receipt.totalReceived)}`, left, 95);
 
   const columns = [left, 91, 126, 158, right];
   const headings = ["Período", "Estado", "Importe", "Fecha de pago"];
   document.setFillColor(241, 245, 240);
-  document.rect(left, 97, right - left, 10, "F");
+  document.rect(left, 102, right - left, 10, "F");
   document.setFont("helvetica", "bold");
   document.setFontSize(9);
-  headings.forEach((heading, index) => document.text(heading, columns[index] + 2, 103));
+  headings.forEach((heading, index) => document.text(heading, columns[index] + 2, 108));
   document.setFont("helvetica", "normal");
   document.setFontSize(9);
 
   receipt.periods.forEach((period, index) => {
-    const y = 107 + index * 11;
+    const y = 112 + index * 11;
     document.setDrawColor(232, 236, 232);
     document.line(left, y + 1, right, y + 1);
     document.text(period.label, columns[0] + 2, y + 7);
@@ -129,11 +131,11 @@ async function downloadReceipt(receipt: PaymentReceipt) {
   });
 
   document.setDrawColor(220, 228, 221);
-  document.line(left, 180, right, 180);
+  document.line(left, 184, right, 184);
   document.setTextColor(105, 119, 108);
   document.setFontSize(8);
-  document.text("Comprobante interno del Centro de Jubilados.", left, 188);
-  document.text(`Recibo N.º ${receipt.number}`, left, 193);
+  document.text("Comprobante interno del Centro de Jubilados.", left, 192);
+  document.text(`Recibo N.º ${receipt.number}`, left, 197);
   document.save(receiptFilename(receipt));
 }
 

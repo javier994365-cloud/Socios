@@ -13,10 +13,11 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
 
   try {
     const headers = await getDb()`
-      SELECT id, numero AS number, anio AS year, fecha_pago AS "paymentDate",
-        importe_bimestre AS "bimonthlyAmount", numero_socio AS "memberNumber",
-        dni, nombre_socio AS "memberName", telefono AS "memberPhone"
-      FROM recibos WHERE id = ${id} LIMIT 1
+      SELECT r.id, r.numero AS number, r.anio AS year, r.fecha_pago AS "paymentDate",
+        r.importe_bimestre AS "bimonthlyAmount", r.numero_socio AS "memberNumber",
+        r.dni, r.nombre_socio AS "memberName", r.telefono AS "memberPhone",
+        COALESCE((SELECT SUM(p.importe)::text FROM pagos p WHERE p.recibo_id = r.id), '0') AS "totalReceived"
+      FROM recibos r WHERE r.id = ${id} LIMIT 1
     `;
     if (!headers.length) return NextResponse.json({ error: "No se encontró el recibo." }, { status: 404 });
     const rows = await getDb()`
@@ -34,6 +35,7 @@ export async function GET(request: NextRequest, context: { params: Promise<{ id:
       year: Number(header.year),
       paymentDate: header.paymentDate,
       bimonthlyAmount: String(header.bimonthlyAmount),
+      totalReceived: String(header.totalReceived),
       member: {
         memberNumber: Number(header.memberNumber),
         dni: String(header.dni),
