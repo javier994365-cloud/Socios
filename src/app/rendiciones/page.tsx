@@ -319,7 +319,7 @@ export default function RenditionsPage() {
           </div>}
         </section>
 
-        {role !== "secretaria" && <section className="unreported-section">
+        <section className="unreported-section">
           <div className="renditions-section-heading"><div><h2>Pagos cobrados por tu cuenta</h2>
             <p>Seleccioná los pagos que estás entregando. Cada pago puede incluirse en una sola rendición.</p>
           </div></div>
@@ -349,7 +349,7 @@ export default function RenditionsPage() {
               </div>
             </form>
           </>}
-        </section>}
+        </section>
 
         <section className="rendition-list-section">
           <div className="renditions-section-heading"><div><h2>{canReview ? "Rendiciones de todos los usuarios" : "Mis rendiciones"}</h2>

@@ -111,15 +111,15 @@ Esta sección está disponible únicamente para Administración. Si tu cuenta es
 Los roles disponibles son:
 
 - **Consulta:** puede ver y buscar en el padrón, pero no modificarlo ni exportarlo.
-- **Secretaría:** puede agregar y corregir fichas, exportar datos, consultar/imprimir el listado de activos, revisar todas las rendiciones, confirmar recepciones y consultar informes de cobranza.
+- **Secretaría:** puede agregar y corregir fichas, exportar datos, consultar/imprimir el listado de activos, registrar pagos y presentar sus propias rendiciones; también puede revisar todas las rendiciones, confirmar recepciones y consultar informes de cobranza.
 - **Cobrador:** puede corregir fichas, registrar pagos y presentar sus propias rendiciones. No puede exportar datos, importar planillas ni administrar usuarios.
-- **Administrador:** tiene además acceso a la importación de planillas, a la administración de usuarios, a la configuración de los importes anuales y al control de todas las rendiciones e informes.
+- **Administrador:** tiene además acceso a la importación de planillas, a la administración de usuarios, a la configuración de los importes anuales y al control de todas las rendiciones e informes. También puede presentar los pagos cobrados por su cuenta.
 
 Al restablecer una contraseña, comunicá la clave temporal directamente a la persona correspondiente; no se envían correos. Las sesiones anteriores se invalidan. Si desactivás una cuenta, esa persona dejará de poder ingresar.
 
 ## 11. Registrar cuotas y descargar un recibo
 
-Esta opción está disponible para Cobradores y Administración.
+Esta opción está disponible para Cobradores, Secretaría y Administración.
 
 ### Preparar el importe del año
 
@@ -149,13 +149,13 @@ Debajo de los períodos aparece el historial del socio, con año, bimestre, fech
 
 Cada pago queda asociado a la cuenta que lo registró. Los pagos anteriores a la puesta en marcha de este control también aparecen pendientes de rendir, para que Administración pueda revisarlos.
 
-### El Cobrador presenta el dinero
+### Cada usuario presenta los pagos cobrados por su cuenta
 
-1. Entrá en **Mis rendiciones**.
+1. Entrá en **Rendición de cobranzas**.
 2. Revisá la lista de pagos cobrados por tu cuenta que todavía no rendiste. Cada fila indica socio, período, fecha, recibo e importe.
 3. Marcá los pagos que estás entregando. El sistema calcula el total esperado.
 4. Presioná **Presentar rendición**. Los pagos seleccionados dejan de aparecer en tu lista de pagos sin rendir y la rendición queda pendiente de confirmación.
-5. Si necesitás el detalle, abrí la rendición y presioná **Descargar comprobante PDF**. El comprobante incluye el Cobrador, el total y los pagos incluidos.
+5. Si necesitás el detalle, abrí la rendición y presioná **Descargar comprobante PDF**. El comprobante incluye quién la presentó, el total y los pagos incluidos.
 
 Podés presentar una parte de los pagos y rendir el resto más adelante. Un mismo pago no se puede incluir dos veces.
 

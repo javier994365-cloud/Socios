@@ -1,0 +1,99 @@
+Attached Element Context from Integrated Browser
+
+Element: input#login-username
+
+URL: http://localhost:3000/
+
+HTML Path: main.gate-screen > form.login-form > input#login-username
+
+Outer HTML:
+```html
+<input id="login-username" autocomplete="username" required="" type="text" value="">
+```
+
+Dimensions:
+- top: 393px
+- left: 48px
+- width: 342px
+- height: 41px
+
+CSS:
+```css
+* { box-sizing: border-box; }
+button, input, select { font: inherit; }
+button:focus-visible, input:focus-visible, select:focus-visible { outline-offset: 2px;
+  outline: 3px solid #b6d2c2; }
+.login-form input { background: #ffffffde;
+  border: 1px solid #dce4dc;
+  border-radius: 4px;
+  width: 100%;
+  height: 41px;
+  padding: 0 11px; }
+
+/* Inherited */
+body { color: var(--ink); font-family: var(--sans); font-size: 14px }
+
+/* Resolved values */
+margin: 0px /*UA*/;
+padding: 0px 11px;
+border-radius: 4px;
+border: 1px solid rgb(220, 228, 220);
+-webkit-rtl-ordering: logical /*UA*/;
+appearance: auto /*UA*/;
+background-attachment: scroll;
+background-clip: border-box;
+background-color: rgba(255, 255, 255, 0.87);
+background-image: none;
+background-origin: padding-box;
+background-position-x: 0%;
+background-position-y: 0%;
+background-repeat: repeat;
+background-size: auto;
+box-sizing: border-box;
+color: rgb(0, 0, 0);
+cursor: text /*UA*/;
+display: inline-block;
+font-family: "DM Sans", "Avenir Next", sans-serif;
+font-feature-settings: normal;
+font-kerning: auto;
+font-language-override: normal;
+font-optical-sizing: auto;
+font-size: 14px;
+font-size-adjust: none;
+font-stretch: 100%;
+font-style: normal;
+font-variant-alternates: normal;
+font-variant-caps: normal;
+font-variant-east-asian: normal;
+font-variant-emoji: normal;
+font-variant-ligatures: normal;
+font-variant-numeric: normal;
+font-variant-position: normal;
+font-variation-settings: normal;
+font-weight: 400;
+height: 41px;
+letter-spacing: normal /*UA*/;
+line-height: normal;
+outline-color: rgb(182, 210, 194);
+outline-offset: 2px;
+outline-style: solid;
+outline-width: 3px;
+overflow-clip-margin: 0px /*UA*/;
+overflow-x: clip /*UA*/;
+overflow-y: clip /*UA*/;
+padding-block-end: 0px /*UA*/;
+padding-block-start: 0px /*UA*/;
+padding-inline-end: 11px /*UA*/;
+padding-inline-start: 11px /*UA*/;
+text-align: start /*UA*/;
+text-indent: 0px /*UA*/;
+text-rendering: auto /*UA*/;
+text-shadow: none /*UA*/;
+text-transform: none /*UA*/;
+width: 342px;
+word-spacing: 0px /*UA*/;
+
+/* CSS variables */
+--sans: "DM Sans", "Avenir Next", sans-serif;
+--ink: #1b2b25;
+```

@@ -67,9 +67,7 @@ export async function GET(request: NextRequest) {
           FROM usuarios u WHERE u.id = ${authorization.user.id}
         `;
 
-    const unreportedPayments = authorization.user.role === "secretaria"
-      ? []
-      : await db`
+    const unreportedPayments = await db`
           SELECT p.id, p.anio AS year, p.periodo AS period, p.importe AS amount,
             p.fecha_pago AS "paymentDate", rec.numero AS "receiptNumber",
             s.numero_socio AS "memberNumber", s.apellido, s.nombre, s.dni
@@ -107,7 +105,7 @@ export async function GET(request: NextRequest) {
 }
 
 export async function POST(request: NextRequest) {
-  const authorization = await authorize(request, ["administrador", "cobrador"]);
+  const authorization = await authorize(request, ["administrador", "secretaria", "cobrador"]);
   if (!authorization.authorized) return authorization.response;
   const body = await request.json().catch(() => null);
   if (!body || typeof body !== "object" || Array.isArray(body) ||
