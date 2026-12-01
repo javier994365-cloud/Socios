@@ -71,7 +71,7 @@ function receiptFilename(receipt: PaymentReceipt) {
   const [surname = "", ...givenNames] = receipt.member.name.split(",");
   const phone = receipt.member.phone.replace(/\D/g, "").slice(0, 25) || "sin-telefono";
   const date = receipt.paymentDate.slice(0, 10);
-  return `${phone}-${filenamePart(surname, "sin-apellido")}-${filenamePart(givenNames.join(" "), "sin-nombre")}-${date}.pdf`;
+  return `${phone}-${filenamePart(surname, "sin-apellido")}-${filenamePart(givenNames.join(" "), "sin-nombre")}-${date}-recibo-${filenamePart(receipt.number, "sin-numero")}.pdf`;
 }
 
 async function responseJson(response: Response) {
