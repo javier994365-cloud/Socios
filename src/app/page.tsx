@@ -39,6 +39,93 @@ function dateLabel(date: string | null) {
   return new Intl.DateTimeFormat("es-AR", { dateStyle: "medium", timeZone: "UTC" }).format(parsedDate);
 }
 
+function filenamePart(value: string) {
+  return value.normalize("NFD").replace(/[\u0300-\u036f]/g, "")
+    .toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "").slice(0, 60) || "sin-apellido";
+}
+
+async function downloadMemberSheet(member: MemberInput) {
+  const { jsPDF } = await import("jspdf");
+  const document = new jsPDF({ unit: "mm", format: "a4" });
+  const card = { x: 20, y: 8, width: 170, height: 140 };
+  const left = card.x + 10;
+  const right = card.x + card.width - 10;
+  const columnGap = 10;
+  const columnWidth = (card.width - 20 - columnGap) / 2;
+  const rightColumn = left + columnWidth + columnGap;
+
+  document.setDrawColor(73, 91, 79);
+  document.setLineWidth(0.5);
+  document.roundedRect(card.x, card.y, card.width, card.height, 2, 2);
+  document.setTextColor(33, 54, 43);
+  document.setFont("helvetica", "bold");
+  document.setFontSize(28);
+  document.text("Compartir", 105, card.y + 16, { align: "center" });
+  document.setFont("helvetica", "normal");
+  document.setFontSize(11);
+  document.text("Centro Jubilados y Pensionados", 105, card.y + 25, { align: "center" });
+  document.text("Provinciales de Urdinarrain", 105, card.y + 31, { align: "center" });
+  document.setDrawColor(175, 186, 177);
+  document.line(left, card.y + 37, right, card.y + 37);
+
+  const memberName = [member.apellido, member.nombre].filter(Boolean).join(", ") || "—";
+  document.setFont("helvetica", "bold");
+  document.setTextColor(33, 54, 43);
+  document.setFontSize(27);
+  while (document.getFontSize() > 17 && document.getTextWidth(memberName) > card.width - 20) {
+    document.setFontSize(document.getFontSize() - 0.5);
+  }
+  document.text(memberName, left, card.y + 49, { maxWidth: card.width - 20 });
+
+  document.setFont("helvetica", "bold");
+  document.setFontSize(7);
+  document.setTextColor(105, 119, 108);
+  document.text("N.º DE SOCIO", left, card.y + 57);
+  document.text("DNI", rightColumn, card.y + 57);
+  document.setTextColor(33, 54, 43);
+  document.setFontSize(16);
+  document.text(member.numeroSocio ? String(member.numeroSocio).padStart(3, "0") : "—", left, card.y + 66);
+  document.text(member.dni || "—", rightColumn, card.y + 66, { maxWidth: columnWidth });
+  document.setDrawColor(175, 186, 177);
+  document.line(left, card.y + 71, right, card.y + 71);
+
+  function drawField(label: string, value: string | null, x: number, y: number, width: number) {
+    document.setTextColor(105, 119, 108);
+    document.setFont("helvetica", "bold");
+    document.setFontSize(7);
+    document.text(label.toLocaleUpperCase("es-AR"), x, y);
+    document.setTextColor(33, 54, 43);
+    document.setFont("helvetica", "normal");
+    document.setFontSize(13);
+    const text = value?.trim() || "—";
+    while (document.getFontSize() > 10 && document.getTextWidth(text) > width) {
+      document.setFontSize(document.getFontSize() - 0.5);
+    }
+    document.text(text, x, y + 4, { maxWidth: width });
+  }
+
+  drawField("Tipo", member.tipoSocio, left, card.y + 82, columnWidth);
+  drawField("Fecha de nacimiento", member.fechaNacimiento ? dateLabel(member.fechaNacimiento) : null,
+    rightColumn, card.y + 82, columnWidth);
+  drawField("Domicilio", member.domicilio, left, card.y + 97, card.width - 20);
+  drawField("Teléfono", member.telefono, left, card.y + 112, columnWidth);
+  drawField("Localidad", member.localidad, rightColumn, card.y + 112, columnWidth);
+  drawField("Legajo", member.numeroLegajo, left, card.y + 127, columnWidth);
+  const signatureWidth = 35;
+  const signatureX = right - signatureWidth;
+  drawField("Acta", member.numeroActa, rightColumn, card.y + 127, signatureX - rightColumn - 5);
+  document.setDrawColor(105, 119, 108);
+  for (let x = signatureX; x < right; x += 2) {
+    document.line(x, card.y + 133, Math.min(x + 1, right), card.y + 133);
+  }
+  document.setFont("helvetica", "normal");
+  document.setFontSize(8);
+  document.setTextColor(105, 119, 108);
+  document.text("Firma Socio", signatureX + signatureWidth / 2, card.y + 137, { align: "center" });
+
+  document.save(`ficha-socio-${String(member.numeroSocio || 0).padStart(3, "0")}-${filenamePart(member.apellido ?? "")}.pdf`);
+}
+
 function dateInputValue(date: string | null) {
   return dateOnlyValue(date) ?? "";
 }
@@ -217,10 +304,24 @@ function MemberDialog({ member, canEdit, onClose, onSaved }: {
   });
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [printing, setPrinting] = useState(false);
+  const [pdfError, setPdfError] = useState("");
 
   function update(field: keyof MemberInput, value: string) {
     const nextValue = field === "numeroSocio" ? (value ? Number(value) : 0) : value || null;
     setForm((current) => ({ ...current, [field]: nextValue }) as MemberInput);
+  }
+
+  async function printMemberSheet() {
+    setPdfError("");
+    setPrinting(true);
+    try {
+      await downloadMemberSheet(form);
+    } catch (cause) {
+      setPdfError(cause instanceof Error ? cause.message : "No se pudo generar la ficha en PDF.");
+    } finally {
+      setPrinting(false);
+    }
   }
 
   async function submit(event: React.FormEvent<HTMLFormElement>) {
@@ -303,7 +404,11 @@ function MemberDialog({ member, canEdit, onClose, onSaved }: {
           </div>
           {canEdit && <p className="required-note">* Datos obligatorios</p>}
           {error && <p className="form-error">{error}</p>}
+          {pdfError && <p className="form-error">{pdfError}</p>}
           <div className="modal-actions">
+            <button type="button" className="button button-outline" onClick={() => void printMemberSheet()} disabled={printing}>
+              <Printer size={16} />{printing ? "Generando…" : "Ficha PDF"}
+            </button>
             <button type="button" className="button button-quiet" onClick={onClose}>{canEdit ? "Cancelar" : "Cerrar"}</button>
             {canEdit && <button type="submit" className="button button-primary" disabled={busy}>
               {busy ? "Guardando…" : <>{member ? "Guardar cambios" : "Crear socio"}<Check size={16} /></>}

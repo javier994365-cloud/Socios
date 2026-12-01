@@ -43,6 +43,7 @@ Esta opción está disponible para Secretaría y Administración.
 2. Completá **N.º de socio** y **DNI**. Son los únicos datos obligatorios.
 3. Si los tenés, completá también los demás datos: legajo, acta, apellido, nombre, fecha de nacimiento, teléfono, domicilio y otros.
 4. Revisá los datos y presioná **Crear socio**.
+5. Si necesitás archivar la ficha, presioná **Ficha PDF** para descargarla. El PDF se genera en una hoja A4.
 
 Si aparece un error, revisá que el número de socio sea correcto y que el DNI esté completo. No se puede crear otra ficha con un número de socio o DNI que ya esté registrado.
 
@@ -52,7 +53,7 @@ Esta opción está disponible para Secretaría y Administración.
 
 1. Buscá a la persona y abrí su ficha.
 2. Corregí o completá los campos necesarios.
-3. Presioná **Guardar cambios**.
+3. Presioná **Guardar cambios** para conservar los cambios o **Ficha PDF** para descargar la ficha con los datos que aparecen en pantalla.
 
 Si abriste la ficha por error, presioná **Cancelar**. El sistema guarda los cambios solo después de presionar **Guardar cambios**.
 
