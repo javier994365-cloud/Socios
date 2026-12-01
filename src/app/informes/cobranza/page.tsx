@@ -12,7 +12,7 @@ type PeriodSummary = {
   collectedAmount: string;
   unreportedAmount: string;
   awaitingConfirmationAmount: string;
-  confirmedExpectedAmount: string;
+  confirmedNetAmount: string;
 };
 
 type CollectorSummary = {
@@ -22,7 +22,7 @@ type CollectorSummary = {
   collectedAmount: string;
   unreportedAmount: string;
   awaitingConfirmationAmount: string;
-  confirmedExpectedAmount: string;
+  confirmedNetAmount: string;
 };
 
 type PaymentDetail = {
@@ -119,7 +119,7 @@ export default function CollectionReportsPage() {
       collectedAmount: row?.collectedAmount ?? "0",
       unreportedAmount: row?.unreportedAmount ?? "0",
       awaitingConfirmationAmount: row?.awaitingConfirmationAmount ?? "0",
-      confirmedExpectedAmount: row?.confirmedExpectedAmount ?? "0",
+      confirmedNetAmount: row?.confirmedNetAmount ?? "0",
     };
   }), [report]);
 
@@ -152,20 +152,20 @@ export default function CollectionReportsPage() {
   const totalCollected = periodSummary.reduce((sum, item) => sum + Number(item.collectedAmount), 0);
   const unreported = periodSummary.reduce((sum, item) => sum + Number(item.unreportedAmount), 0);
   const awaiting = periodSummary.reduce((sum, item) => sum + Number(item.awaitingConfirmationAmount), 0);
-  const confirmedExpected = periodSummary.reduce((sum, item) => sum + Number(item.confirmedExpectedAmount), 0);
+  const confirmedNet = periodSummary.reduce((sum, item) => sum + Number(item.confirmedNetAmount), 0);
   const periodTotalPayments = periodSummary.reduce((sum, item) => sum + item.paymentCount, 0);
   const collectorTotals = report?.collectorSummary.reduce((totals, item) => ({
     paymentCount: totals.paymentCount + item.paymentCount,
     collectedAmount: totals.collectedAmount + Number(item.collectedAmount),
     unreportedAmount: totals.unreportedAmount + Number(item.unreportedAmount),
     awaitingConfirmationAmount: totals.awaitingConfirmationAmount + Number(item.awaitingConfirmationAmount),
-    confirmedExpectedAmount: totals.confirmedExpectedAmount + Number(item.confirmedExpectedAmount),
+    confirmedNetAmount: totals.confirmedNetAmount + Number(item.confirmedNetAmount),
   }), {
     paymentCount: 0,
     collectedAmount: 0,
     unreportedAmount: 0,
     awaitingConfirmationAmount: 0,
-    confirmedExpectedAmount: 0,
+    confirmedNetAmount: 0,
   });
   const detailTotal = sortedDetails.reduce((sum, item) => sum + Number(item.amount), 0);
   const receiptsTotals = report?.receiptsConfirmed.reduce((totals, item) => ({
@@ -205,7 +205,7 @@ export default function CollectionReportsPage() {
             <div><span>COBRADO EN {report.year}</span><strong>{money(totalCollected)}</strong></div>
             <div><span>SIN RENDIR</span><strong>{money(unreported)}</strong></div>
             <div><span>A CONFIRMAR</span><strong>{money(awaiting)}</strong></div>
-            <div><span>RENDICIÓN CONFIRMADA · ESPERADO</span><strong>{money(confirmedExpected)}</strong></div>
+            <div><span>RENDIDO NETO</span><strong>{money(confirmedNet)}</strong></div>
           </div>
 
           <section className="collection-report-section">
@@ -214,16 +214,16 @@ export default function CollectionReportsPage() {
             </div></div>
             <div className="collection-report-table-wrap">
               <table className="collection-report-table">
-                <thead><tr><th>Período</th><th>Pagos</th><th>Total cobrado</th><th>Sin rendir</th><th>A confirmar</th><th>Rendido · esperado</th></tr></thead>
+                <thead><tr><th>Período</th><th>Pagos</th><th>Total cobrado</th><th>Sin rendir</th><th>A confirmar</th><th>Rendido neto</th></tr></thead>
                 <tbody>{periodSummary.map((item) => <tr key={item.period}>
                   <td>{item.label}</td><td>{item.paymentCount}</td>
                   <td>{money(item.collectedAmount)}</td><td>{money(item.unreportedAmount)}</td>
-                  <td>{money(item.awaitingConfirmationAmount)}</td><td>{money(item.confirmedExpectedAmount)}</td>
+                  <td>{money(item.awaitingConfirmationAmount)}</td><td>{money(item.confirmedNetAmount)}</td>
                 </tr>)}</tbody>
                 <tfoot><tr>
                   <td>Totales</td><td>{periodTotalPayments}</td>
                   <td>{money(totalCollected)}</td><td>{money(unreported)}</td>
-                  <td>{money(awaiting)}</td><td>{money(confirmedExpected)}</td>
+                  <td>{money(awaiting)}</td><td>{money(confirmedNet)}</td>
                 </tr></tfoot>
               </table>
             </div>
@@ -236,18 +236,18 @@ export default function CollectionReportsPage() {
             {!report.collectorSummary.length && <p className="collection-empty">No hay pagos registrados en este año.</p>}
             {report.collectorSummary.length > 0 && <div className="collection-report-table-wrap">
               <table className="collection-report-table">
-                <thead><tr><th>Cobrador</th><th>Pagos</th><th>Total cobrado</th><th>Sin rendir</th><th>A confirmar</th><th>Rendido · esperado</th></tr></thead>
+                <thead><tr><th>Cobrador</th><th>Pagos</th><th>Total cobrado</th><th>Sin rendir</th><th>A confirmar</th><th>Rendido neto</th></tr></thead>
                 <tbody>{report.collectorSummary.map((item) => <tr key={item.collectorId}>
                   <td>{item.collector}</td><td>{item.paymentCount}</td>
                   <td>{money(item.collectedAmount)}</td><td>{money(item.unreportedAmount)}</td>
-                  <td>{money(item.awaitingConfirmationAmount)}</td><td>{money(item.confirmedExpectedAmount)}</td>
+                  <td>{money(item.awaitingConfirmationAmount)}</td><td>{money(item.confirmedNetAmount)}</td>
                 </tr>)}</tbody>
                 <tfoot><tr>
                   <td>Totales</td><td>{collectorTotals?.paymentCount ?? 0}</td>
                   <td>{money(collectorTotals?.collectedAmount ?? 0)}</td>
                   <td>{money(collectorTotals?.unreportedAmount ?? 0)}</td>
                   <td>{money(collectorTotals?.awaitingConfirmationAmount ?? 0)}</td>
-                  <td>{money(collectorTotals?.confirmedExpectedAmount ?? 0)}</td>
+                  <td>{money(collectorTotals?.confirmedNetAmount ?? 0)}</td>
                 </tr></tfoot>
               </table>
             </div>}
@@ -314,7 +314,7 @@ export default function CollectionReportsPage() {
               </table>
             </div>}
           </section>
-          <p className="collection-report-note">“Rendido · esperado” suma los pagos incluidos en rendiciones confirmadas. La sección de dinero recibido muestra el efectivo real informado en cada confirmación.</p>
+          <p className="collection-report-note">El rendido neto distribuye proporcionalmente la diferencia justificada entre los bimestres y años incluidos en cada rendición, según el importe esperado. La sección de dinero recibido muestra el efectivo real informado en cada confirmación.</p>
         </>}
       </section>
     </main>

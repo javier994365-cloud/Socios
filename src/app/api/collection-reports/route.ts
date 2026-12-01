@@ -41,7 +41,7 @@ export async function GET(request: NextRequest) {
         COALESCE(SUM(p.importe), 0) AS "collectedAmount",
         COALESCE(SUM(p.importe) FILTER (WHERE rp.pago_id IS NULL), 0) AS "unreportedAmount",
         COALESCE(SUM(p.importe) FILTER (WHERE rendition.estado = 'presentada'), 0) AS "awaitingConfirmationAmount",
-        COALESCE(SUM(p.importe) FILTER (WHERE rendition.estado = 'recibida'), 0) AS "confirmedExpectedAmount"
+        0::numeric AS "confirmedNetAmount"
       FROM pagos p
       JOIN recibos rec ON rec.id = p.recibo_id
       LEFT JOIN rendicion_pagos rp ON rp.pago_id = p.id
@@ -56,7 +56,7 @@ export async function GET(request: NextRequest) {
         COALESCE(SUM(p.importe), 0) AS "collectedAmount",
         COALESCE(SUM(p.importe) FILTER (WHERE p.id IS NOT NULL AND rp.pago_id IS NULL), 0) AS "unreportedAmount",
         COALESCE(SUM(p.importe) FILTER (WHERE rendition.estado = 'presentada'), 0) AS "awaitingConfirmationAmount",
-        COALESCE(SUM(p.importe) FILTER (WHERE rendition.estado = 'recibida'), 0) AS "confirmedExpectedAmount"
+        0::numeric AS "confirmedNetAmount"
       FROM usuarios collector
       LEFT JOIN recibos rec ON rec.creado_por = collector.id
       LEFT JOIN pagos p ON p.recibo_id = rec.id AND p.anio = ${year}
@@ -66,6 +66,54 @@ export async function GET(request: NextRequest) {
         AND (collector.role = 'cobrador' OR p.id IS NOT NULL)
       GROUP BY collector.id
       ORDER BY collector.username
+    `;
+    const adjustedConfirmedAmounts = await db`
+      WITH rendition_periods AS (
+        SELECT rendition.id AS rendition_id, rendition.cobrador_id AS collector_id,
+          p.anio AS year, p.periodo AS period, SUM(p.importe) AS expected_amount,
+          MAX(CASE WHEN NULLIF(BTRIM(rendition.motivo_diferencia), '') IS NOT NULL
+            THEN COALESCE(rendition.diferencia, 0) ELSE 0 END) AS difference
+        FROM rendiciones rendition
+        JOIN rendicion_pagos rp ON rp.rendicion_id = rendition.id
+        JOIN pagos p ON p.id = rp.pago_id
+        WHERE rendition.estado = 'recibida'
+        GROUP BY rendition.id, rendition.cobrador_id, p.anio, p.periodo
+      ),
+      period_shares AS (
+        SELECT *, SUM(expected_amount) OVER (PARTITION BY rendition_id) AS rendition_expected_amount,
+          ROW_NUMBER() OVER (PARTITION BY rendition_id ORDER BY year, period) AS adjustment_order
+        FROM rendition_periods
+      ),
+      rounded_shares AS (
+        SELECT *, ROUND(
+          CASE WHEN rendition_expected_amount = 0 THEN 0
+            ELSE difference * expected_amount / rendition_expected_amount END, 2
+        ) AS difference_share
+        FROM period_shares
+      ),
+      balanced_shares AS (
+        SELECT *, SUM(difference_share) OVER (PARTITION BY rendition_id) AS allocated_difference
+        FROM rounded_shares
+      ),
+      net_periods AS (
+        SELECT rendition_id, collector_id, year, period,
+          expected_amount + difference_share
+            + CASE WHEN adjustment_order = 1 THEN difference - allocated_difference ELSE 0 END AS net_amount
+        FROM balanced_shares
+      )
+      SELECT 'period' AS "groupType", year, period, NULL::uuid AS "collectorId",
+        SUM(net_amount) AS "netAmount"
+      FROM net_periods
+      WHERE year = ${year}
+        AND (${collectorId ?? null}::uuid IS NULL OR collector_id = ${collectorId ?? null}::uuid)
+      GROUP BY year, period
+      UNION ALL
+      SELECT 'collector' AS "groupType", year, NULL::integer AS period, collector_id AS "collectorId",
+        SUM(net_amount) AS "netAmount"
+      FROM net_periods
+      WHERE year = ${year}
+        AND (${collectorId ?? null}::uuid IS NULL OR collector_id = ${collectorId ?? null}::uuid)
+      GROUP BY year, collector_id
     `;
     const receiptsConfirmed = await db`
       SELECT r.numero AS "renditionNumber", collector.username AS collector,
@@ -78,6 +126,14 @@ export async function GET(request: NextRequest) {
         AND (${collectorId ?? null}::uuid IS NULL OR r.cobrador_id = ${collectorId ?? null})
       ORDER BY r.recibido_en DESC
     `;
+    const confirmedByPeriod = new Map<number, string>();
+    const confirmedByCollector = new Map<string, string>();
+    for (const row of adjustedConfirmedAmounts) {
+      if (row.groupType === "period") confirmedByPeriod.set(Number(row.period), String(row.netAmount));
+      if (row.groupType === "collector" && row.collectorId) {
+        confirmedByCollector.set(String(row.collectorId), String(row.netAmount));
+      }
+    }
 
     return NextResponse.json({
       year,
@@ -93,14 +149,14 @@ export async function GET(request: NextRequest) {
         collectedAmount: String(row.collectedAmount),
         unreportedAmount: String(row.unreportedAmount),
         awaitingConfirmationAmount: String(row.awaitingConfirmationAmount),
-        confirmedExpectedAmount: String(row.confirmedExpectedAmount),
+        confirmedNetAmount: confirmedByPeriod.get(Number(row.period)) ?? "0",
       })),
       collectorSummary: collectorSummary.map((row) => ({
         ...row,
         collectedAmount: String(row.collectedAmount),
         unreportedAmount: String(row.unreportedAmount),
         awaitingConfirmationAmount: String(row.awaitingConfirmationAmount),
-        confirmedExpectedAmount: String(row.confirmedExpectedAmount),
+        confirmedNetAmount: confirmedByCollector.get(String(row.collectorId)) ?? "0",
       })),
       receiptsConfirmed: receiptsConfirmed.map((row) => ({
         ...row,

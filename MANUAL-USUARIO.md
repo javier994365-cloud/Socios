@@ -167,9 +167,9 @@ Las rendiciones confirmadas no vuelven a aparecer como pendientes. El historial 
 
 ## 13. Consultar informes anuales de cobranza
 
-Administración y Secretaría pueden abrir **Informes de cobranza** y elegir un año. El resumen por bimestre y por Cobrador muestra los importes cobrados, sin rendir, a confirmar y rendidos. El detalle lista socio, período, fecha, importe, Cobrador, recibo y estado de la rendición.
+Administración y Secretaría pueden abrir **Informes de cobranza** y elegir un año. El resumen por bimestre y por Cobrador muestra los importes cobrados, sin rendir, a confirmar y rendidos. **Rendido neto** descuenta o suma proporcionalmente las diferencias justificadas de cada rendición, según el importe esperado de los pagos por período y año. El detalle lista socio, período, fecha, importe, Cobrador, recibo y estado de la rendición; se puede ordenar por número de socio o por apellido y nombre.
 
-También se muestra el dinero recibido según el año en que se confirmó la entrega. Ese total puede corresponder a rendiciones con pagos de más de un año. Presioná **Imprimir / Guardar PDF** para guardar o imprimir el informe.
+También se muestra el dinero recibido según el año en que se confirmó la entrega. Ese total puede corresponder a rendiciones con pagos de más de un año. La opción **Incluir detalle en el PDF** permite omitir la lista de pagos al imprimir. Presioná **Imprimir / Guardar PDF** para guardar o imprimir el informe.
 
 ## Si algo no funciona
 
