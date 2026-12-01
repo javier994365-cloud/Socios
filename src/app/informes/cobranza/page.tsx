@@ -49,12 +49,24 @@ type ConfirmedRendition = {
   receivedAt: string;
 };
 
+type RenditionDifference = {
+  renditionNumber: string;
+  collector: string;
+  receivedAt: string;
+  yearPaymentAmount: string;
+  expectedAmount: string;
+  receivedAmount: string;
+  difference: string;
+  differenceReason: string;
+};
+
 type ReportData = {
   year: number;
   details: PaymentDetail[];
   periodSummary: PeriodSummary[];
   collectorSummary: CollectorSummary[];
   receiptsConfirmed: ConfirmedRendition[];
+  renditionDifferences: RenditionDifference[];
 };
 
 type UserRole = "administrador" | "secretaria" | "cobrador";
@@ -172,6 +184,12 @@ export default function CollectionReportsPage() {
     receivedAmount: totals.receivedAmount + Number(item.receivedAmount),
     difference: totals.difference + Number(item.difference),
   }), { receivedAmount: 0, difference: 0 });
+  const renditionDifferenceTotals = report?.renditionDifferences.reduce((totals, item) => ({
+    yearPaymentAmount: totals.yearPaymentAmount + Number(item.yearPaymentAmount),
+    expectedAmount: totals.expectedAmount + Number(item.expectedAmount),
+    receivedAmount: totals.receivedAmount + Number(item.receivedAmount),
+    difference: totals.difference + Number(item.difference),
+  }), { yearPaymentAmount: 0, expectedAmount: 0, receivedAmount: 0, difference: 0 });
 
   return (
     <main className="collection-report-page">
@@ -315,6 +333,34 @@ export default function CollectionReportsPage() {
             </div>}
           </section>
           <p className="collection-report-note">El rendido neto distribuye proporcionalmente la diferencia justificada entre los bimestres y años incluidos en cada rendición, según el importe esperado. La sección de dinero recibido muestra el efectivo real informado en cada confirmación.</p>
+
+          <section className="collection-report-section">
+            <div className="renditions-section-heading"><div><h2>Resumen de diferencias del año {report.year}</h2>
+              <p>Rendiciones confirmadas con pagos del año consultado. Los importes esperado, recibido y diferencia corresponden a la rendición completa, que puede incluir pagos de otros años.</p>
+            </div></div>
+            {!report.renditionDifferences.length && <p className="collection-empty">No hay diferencias en rendiciones asociadas a pagos de {report.year}.</p>}
+            {report.renditionDifferences.length > 0 && <div className="collection-report-table-wrap">
+              <table className="collection-report-table">
+                <thead><tr>
+                  <th>Rendición</th><th>Cobrador</th><th>Fecha recibida</th><th>Pagos de {report.year}</th>
+                  <th>Total esperado</th><th>Importe recibido</th><th>Diferencia</th><th>Motivo</th>
+                </tr></thead>
+                <tbody>{report.renditionDifferences.map((item) => <tr key={item.renditionNumber}>
+                  <td>{item.renditionNumber}</td><td>{item.collector}</td><td>{dateLabel(item.receivedAt)}</td>
+                  <td>{money(item.yearPaymentAmount)}</td><td>{money(item.expectedAmount)}</td>
+                  <td>{money(item.receivedAmount)}</td><td>{money(item.difference)}</td>
+                  <td>{item.differenceReason}</td>
+                </tr>)}</tbody>
+                <tfoot><tr>
+                  <td colSpan={3}>Totales ({report.renditionDifferences.length} rendiciones)</td>
+                  <td>{money(renditionDifferenceTotals?.yearPaymentAmount ?? 0)}</td>
+                  <td>{money(renditionDifferenceTotals?.expectedAmount ?? 0)}</td>
+                  <td>{money(renditionDifferenceTotals?.receivedAmount ?? 0)}</td>
+                  <td>{money(renditionDifferenceTotals?.difference ?? 0)}</td><td></td>
+                </tr></tfoot>
+              </table>
+            </div>}
+          </section>
         </>}
       </section>
     </main>

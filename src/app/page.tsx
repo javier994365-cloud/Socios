@@ -693,6 +693,7 @@ export default function Home() {
         {canCharge && <Link className="nav-item" href="/cobranza" onClick={() => setMobileNav(false)}><CreditCard size={17} />Cobranza</Link>}
         {(canCharge || canReviewRenditions) && <Link className="nav-item" href="/rendiciones" onClick={() => setMobileNav(false)}><FileSpreadsheet size={17} />{canReviewRenditions ? "Control de rendiciones" : "Mis rendiciones"}</Link>}
         {canReviewRenditions && <Link className="nav-item" href="/informes/cobranza" onClick={() => setMobileNav(false)}><Printer size={17} />Informes de cobranza</Link>}
+        {canCharge && <Link className="nav-item" href="/informes/deudas" onClick={() => setMobileNav(false)}><Printer size={17} />Socios con deuda</Link>}
         {canSeeReport && <Link className="nav-item" href="/reporte" onClick={() => setMobileNav(false)}><Printer size={17} />Listado de Socios Activos</Link>}
         {isAdministrator && <Link className="nav-item" href="/usuarios" onClick={() => setMobileNav(false)}><UserRound size={17} />Administrar usuarios</Link>}
         <div className="sidebar-bottom">

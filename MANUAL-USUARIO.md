@@ -82,6 +82,15 @@ Esta opción está disponible para Secretaría y Administración.
 
 Este listado incluye a todos los socios activos; no depende de la búsqueda que hayas hecho en el padrón.
 
+### Ver cuotas adeudadas
+
+Esta opción está disponible para Administración, Secretaría y Cobradores. Muestra solo socios activos con períodos sin pagos registrados en el año seleccionado.
+
+1. En el menú, presioná **Socios con deuda**.
+2. Elegí el año y presioná **Consultar año**.
+3. Revisá el número de socio, apellido y nombre, teléfono y el estado **Debe/Pagado** de cada uno de los seis bimestres.
+4. Para descargar el informe en PDF, presioná **Descargar PDF**. El archivo se guarda con el nombre `cuotas-adeudadas-año.pdf`.
+
 ## 8. Importar una planilla
 
 Esta opción está disponible únicamente para Administración. Sirve para cargar varios socios desde una planilla **.xlsx** o **.csv**. La planilla debe tener los títulos de las columnas en la primera fila. El archivo no puede superar 4 MiB (aproximadamente 4 MB) ni contener más de 1000 filas de datos por carga.
@@ -172,7 +181,7 @@ Las rendiciones confirmadas no vuelven a aparecer como pendientes. El historial 
 
 Administración y Secretaría pueden abrir **Informes de cobranza** y elegir un año. El resumen por bimestre y por Cobrador muestra los importes cobrados, sin rendir, a confirmar y rendidos. **Rendido neto** descuenta o suma proporcionalmente las diferencias justificadas de cada rendición, según el importe esperado de los pagos por período y año. El detalle lista socio, período, fecha, importe, Cobrador, recibo y estado de la rendición; se puede ordenar por número de socio o por apellido y nombre.
 
-También se muestra el dinero recibido según el año en que se confirmó la entrega. Ese total puede corresponder a rendiciones con pagos de más de un año. La opción **Incluir detalle en el PDF** permite omitir la lista de pagos al imprimir. Presioná **Imprimir / Guardar PDF** para guardar o imprimir el informe.
+También se muestra el dinero recibido según el año en que se confirmó la entrega. Ese total puede corresponder a rendiciones con pagos de más de un año. Al final se listan las rendiciones con diferencias que incluyen pagos del año consultado, con cobrador, fecha, importes y motivo; los importes de cada rendición corresponden al total completo, aunque incluya pagos de otros años. La opción **Incluir detalle en el PDF** permite omitir la lista de pagos al imprimir. Presioná **Imprimir / Guardar PDF** para guardar o imprimir el informe.
 
 ## Si algo no funciona
 

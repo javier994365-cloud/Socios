@@ -126,6 +126,20 @@ export async function GET(request: NextRequest) {
         AND (${collectorId ?? null}::uuid IS NULL OR r.cobrador_id = ${collectorId ?? null})
       ORDER BY r.recibido_en DESC
     `;
+    const renditionDifferences = await db`
+      SELECT r.numero AS "renditionNumber", collector.username AS collector,
+        r.recibido_en AS "receivedAt", SUM(p.importe) AS "yearPaymentAmount",
+        r.total_esperado AS "expectedAmount", r.importe_recibido AS "receivedAmount",
+        r.diferencia AS difference, r.motivo_diferencia AS "differenceReason"
+      FROM rendiciones r
+      JOIN usuarios collector ON collector.id = r.cobrador_id
+      JOIN rendicion_pagos rp ON rp.rendicion_id = r.id
+      JOIN pagos p ON p.id = rp.pago_id
+      WHERE r.estado = 'recibida' AND r.diferencia <> 0 AND p.anio = ${year}
+        AND (${collectorId ?? null}::uuid IS NULL OR r.cobrador_id = ${collectorId ?? null})
+      GROUP BY r.id, collector.username
+      ORDER BY r.recibido_en DESC, r.numero DESC
+    `;
     const confirmedByPeriod = new Map<number, string>();
     const confirmedByCollector = new Map<string, string>();
     for (const row of adjustedConfirmedAmounts) {
@@ -160,6 +174,14 @@ export async function GET(request: NextRequest) {
       })),
       receiptsConfirmed: receiptsConfirmed.map((row) => ({
         ...row,
+        receivedAmount: String(row.receivedAmount),
+        difference: String(row.difference),
+      })),
+      renditionDifferences: renditionDifferences.map((row) => ({
+        ...row,
+        renditionNumber: String(row.renditionNumber),
+        yearPaymentAmount: String(row.yearPaymentAmount),
+        expectedAmount: String(row.expectedAmount),
         receivedAmount: String(row.receivedAmount),
         difference: String(row.difference),
       })),

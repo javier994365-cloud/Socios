@@ -267,6 +267,7 @@ tbody tr:last-child td { border-bottom: 0; }
 
 @page { size: A4 landscape; margin: 12mm; }
 @page collectionReport { size: A4 portrait; margin: 10mm; }
+@page debtReport { size: A4 landscape; margin: 10mm; }
 @media print {
   .report-page { min-height: 0; padding: 0; background: #fff; }
   .report-toolbar { display: none; }
@@ -394,6 +395,15 @@ tbody tr:last-child td { border-bottom: 0; }
 .collection-report-pdf-option { display: flex; align-items: center; gap: 7px; color: #647168; font-size: 12px; white-space: nowrap; }
 .collection-report-pdf-option input { width: 16px; height: 16px; margin: 0; accent-color: var(--green); }
 .collection-report-sort { width: 220px; flex-shrink: 0; }
+.debt-report-table { table-layout: fixed; }
+.debt-report-table th:first-child { width: 9%; }
+.debt-report-table th:nth-child(2) { width: 23%; }
+.debt-report-table th:nth-child(3) { width: 14%; }
+.debt-report-table th:nth-child(n + 4), .debt-report-table td:nth-child(n + 4) { width: 9%; text-align: center; }
+.debt-report-table th:nth-child(n + 4) { white-space: normal; font-size: 9px; line-height: 1.2; }
+.debt-report-table th:nth-child(n + 4) span { display: block; }
+.debt-period-due { color: #a64b44; font-weight: 700; }
+.debt-period-paid { color: #3b7657; font-weight: 600; }
 .collection-report-table tfoot td { border-top: 1px solid #aeb8af; background: #f7f9f6; font-weight: 700; }
 .collection-report-stats { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin: 20px 0; border: 1px solid var(--line); border-radius: 5px; background: #fff; }
 .collection-report-stats > div { display: flex; min-height: 78px; flex-direction: column; justify-content: center; gap: 7px; padding: 13px; border-right: 1px solid var(--line); }
@@ -546,6 +556,9 @@ tbody tr:last-child td { border-bottom: 0; }
 
 @media print {
   .collection-report-page { page: collectionReport; }
+  .debt-report-page { page: debtReport; }
+  .debt-report-filter { display: none; }
+  .debt-report-table thead { display: table-header-group; }
   .collection-report-detail-controls, .collection-report-detail-excluded { display: none !important; }
   .report-table { display: table; }
   .report-table thead { display: table-header-group; }
@@ -568,4 +581,6 @@ tbody tr:last-child td { border-bottom: 0; }
   .collection-report-table tfoot { display: table-row-group; }
   .collection-report-table th { font-size: 10pt; }
   .collection-report-table td { font-size: 12pt; }
+  .debt-report-table { width: 100%; min-width: 0; table-layout: fixed; }
+  .debt-report-table th, .debt-report-table td { font-size: 9pt; white-space: normal; }
 }
