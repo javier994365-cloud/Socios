@@ -307,6 +307,12 @@ tbody tr:last-child td { border-bottom: 0; }
 .collection-member-summary { display: flex; grid-column: 1 / -1; flex-direction: column; gap: 4px; padding: 12px; border-radius: 4px; background: #f5f8f4; color: #718076; font-size: 16px; }
 .collection-member-summary strong { color: #34453a; font-size: 18px; }
 .collection-member-edit { align-self: flex-start; margin-top: 6px; }
+.collection-phone-editor { display: grid; max-width: 620px; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; margin-top: 5px; }
+.collection-phone-editor .field { gap: 4px; font-size: 12px; }
+.collection-phone-editor .field input { height: 38px; border: 2px solid #9ba89e; }
+.collection-phone-hint, .collection-phone-feedback { grid-column: 1 / -1; margin: 0; font-size: 11px; line-height: 1.45; }
+.collection-phone-hint { color: #738076; }
+.collection-phone-feedback { padding: 8px; border-radius: 3px; }
 .collection-year-form { display: flex; align-items: end; gap: 10px; margin: 18px 0 0; }
 .collection-year-form .field { width: 170px; }
 .collection-empty { margin: 18px 0; color: #849087; font-size: 13px; }
@@ -477,6 +483,8 @@ tbody tr:last-child td { border-bottom: 0; }
   .collection-toolbar, .report-toolbar, .users-toolbar { align-items: stretch; flex-wrap: wrap; }
   .collection-toolbar .account-identity-controls, .report-toolbar .account-identity-controls,
   .users-toolbar .account-identity-controls { width: 100%; justify-content: space-between; }
+  .collection-phone-editor { grid-template-columns: minmax(0, 1fr); }
+  .collection-phone-editor .button { width: 100%; }
   .renditions-page, .collection-report-page { padding: 14px; }
   .renditions-content, .collection-report-content { padding: 20px; }
   .renditions-toolbar, .collection-report-toolbar { align-items: stretch; flex-wrap: wrap; }

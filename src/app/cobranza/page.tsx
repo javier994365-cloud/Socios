@@ -5,6 +5,7 @@ import Link from "next/link";
 import { ArrowLeft, CircleAlert, CreditCard, Download, MessageCircle, Pencil, Search } from "lucide-react";
 import { AccountIdentity } from "@/app/account-identity";
 import { paymentPeriods } from "@/lib/payments";
+import { normalizeWhatsappPhone } from "@/lib/whatsapp";
 import type { Member, PaymentReceipt } from "@/lib/types";
 
 type AccountPeriod = {
@@ -71,20 +72,6 @@ function receiptFilename(receipt: PaymentReceipt) {
   const phone = receipt.member.phone.replace(/\D/g, "").slice(0, 25) || "sin-telefono";
   const date = receipt.paymentDate.slice(0, 10);
   return `${phone}-${filenamePart(surname, "sin-apellido")}-${filenamePart(givenNames.join(" "), "sin-nombre")}-${date}.pdf`;
-}
-
-function normalizeWhatsappPhone(value: string | null) {
-  let digits = value?.replace(/\D/g, "") ?? "";
-  if (digits.startsWith("00")) digits = digits.slice(2);
-
-  const hasCountryCode = digits.startsWith("54");
-  let nationalNumber = hasCountryCode ? digits.slice(2) : digits.replace(/^0/, "");
-  if (hasCountryCode && nationalNumber.startsWith("9")) nationalNumber = nationalNumber.slice(1);
-  nationalNumber = nationalNumber.replace(/^0/, "");
-  nationalNumber = nationalNumber.replace(/^(\d{2,4})15(?=\d{6,8}$)/, "$1");
-  const normalized = `549${nationalNumber}`;
-
-  return normalized.length >= 12 && normalized.length <= 15 ? normalized : null;
 }
 
 async function responseJson(response: Response) {
@@ -163,6 +150,10 @@ export default function CollectionPage() {
   const [account, setAccount] = useState<Account | null>(null);
   const [loadingAccount, setLoadingAccount] = useState(false);
   const [accountError, setAccountError] = useState("");
+  const [phoneText, setPhoneText] = useState("");
+  const [phoneError, setPhoneError] = useState("");
+  const [phoneNotice, setPhoneNotice] = useState("");
+  const [savingPhone, setSavingPhone] = useState(false);
   const [checkedPeriods, setCheckedPeriods] = useState<number[]>([]);
   const [paymentDate, setPaymentDate] = useState(todayValue);
   const [savingPayment, setSavingPayment] = useState(false);
@@ -199,6 +190,8 @@ export default function CollectionPage() {
       return true;
     });
   }, [account]);
+  const normalizedPhone = normalizeWhatsappPhone(phoneText);
+  const phoneChanged = Boolean(account && phoneText.trim() !== (account.member.telefono ?? ""));
 
   useEffect(() => {
     let active = true;
@@ -257,6 +250,11 @@ export default function CollectionPage() {
     setFeeAmount(selectedFee?.amount ?? "");
   }, [selectedFee?.amount]);
 
+  useEffect(() => {
+    setPhoneText(account?.member.telefono ?? "");
+    setPhoneError("");
+  }, [account?.member.id, account?.member.telefono]);
+
   function consultYear(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     const nextYear = Number(yearText);
@@ -295,6 +293,44 @@ export default function CollectionPage() {
       setError(saveError instanceof Error ? saveError.message : "No se pudo guardar el importe anual.");
     } finally {
       setSavingFee(false);
+    }
+  }
+
+  async function saveMemberPhone() {
+    if (!account) return;
+    const telefono = phoneText.trim();
+    if (!normalizeWhatsappPhone(telefono)) {
+      setPhoneError("Ingresá un número argentino con código de área y formato válido para WhatsApp.");
+      return;
+    }
+
+    setPhoneError("");
+    setPhoneNotice("");
+    setSavingPhone(true);
+    try {
+      const saved = await responseJson(await fetch(
+        `/api/members/${encodeURIComponent(account.member.id)}/phone`,
+        {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ telefono }),
+        },
+      ));
+      const savedPhone = String(saved.telefono);
+      setPhoneText(savedPhone);
+      setAccount((current) => current && current.member.id === account.member.id
+        ? { ...current, member: { ...current.member, telefono: savedPhone } }
+        : current);
+      setMembers((current) => current.map((member) => member.id === account.member.id
+        ? { ...member, telefono: savedPhone }
+        : member));
+      setWhatsappDraft(null);
+      setPrepareWhatsapp(false);
+      setPhoneNotice("Teléfono actualizado en el registro del socio.");
+    } catch (saveError) {
+      setPhoneError(saveError instanceof Error ? saveError.message : "No se pudo actualizar el teléfono.");
+    } finally {
+      setSavingPhone(false);
     }
   }
 
@@ -437,8 +473,10 @@ export default function CollectionPage() {
               setReceipt(null);
               setWhatsappDraft(null);
               setPrepareWhatsapp(false);
+              setPhoneError("");
+              setPhoneNotice("");
               setNotice("");
-            }} disabled={loadingMembers || !authorized || savingPayment}>
+            }} disabled={loadingMembers || !authorized || savingPayment || savingPhone}>
               <option value="">{loadingMembers ? "Cargando socios…" : "Seleccioná un socio"}</option>
               {filteredMembers.map((member) => <option key={member.id} value={member.id}>
                 {String(member.numeroSocio).padStart(3, "0")} · {[member.apellido, member.nombre].filter(Boolean).join(", ") || "Sin nombre"} · DNI {member.dni}
@@ -451,7 +489,33 @@ export default function CollectionPage() {
             <strong>{[account.member.apellido, account.member.nombre].filter(Boolean).join(", ") || "Sin nombre cargado"}</strong>
             <span>N.º {String(account.member.numeroSocio).padStart(3, "0")} · DNI {account.member.dni}</span>
             <span>{[account.member.domicilio, account.member.localidad].filter(Boolean).join(", ") || "Domicilio sin informar"}</span>
-            <span>Teléfono: {account.member.telefono || "Sin informar"}</span>
+            <div className="collection-phone-editor">
+              <label className="field">
+                <span>Teléfono para WhatsApp</span>
+                <input type="tel" inputMode="tel" autoComplete="tel" maxLength={50}
+                  value={phoneText} placeholder="Ej.: 03446 480700"
+                  aria-invalid={Boolean(phoneText.trim()) && !normalizedPhone}
+                  aria-describedby="collection-phone-help"
+                  disabled={savingPhone || savingPayment || loadingAccount}
+                  onChange={(event) => {
+                    setPhoneText(event.target.value);
+                    setPhoneError("");
+                    setPhoneNotice("");
+                  }} />
+              </label>
+              <button type="button" className="button button-outline"
+                onClick={() => void saveMemberPhone()}
+                disabled={!phoneChanged || !normalizedPhone || savingPhone || savingPayment || loadingAccount}>
+                {savingPhone ? "Guardando…" : "Guardar teléfono"}
+              </button>
+              <p id="collection-phone-help" className="collection-phone-hint">
+                {normalizedPhone
+                  ? "Formato válido para abrir WhatsApp; no confirma que el número esté registrado allí."
+                  : "Ingresá un número argentino con código de área y 10 dígitos. Se admite 0/15 o +54 9."}
+              </p>
+              {phoneError && <p className="collection-phone-feedback collection-error" role="alert">{phoneError}</p>}
+              {phoneNotice && <p className="collection-phone-feedback collection-notice" role="status">{phoneNotice}</p>}
+            </div>
             <Link href={`/?editMember=${encodeURIComponent(account.member.id)}`} className="button button-outline collection-member-edit">
               <Pencil size={15} />Modificar socio
             </Link>
@@ -501,7 +565,7 @@ export default function CollectionPage() {
               <p>{pendingSelectedPeriods.length} {pendingSelectedPeriods.length === 1 ? "período seleccionado" : "períodos seleccionados"} · Total {money(pendingSelectedPeriods.length * Number(account.bimonthlyAmount ?? 0))}</p>
               <label className="whatsapp-opt-in">
                 <input type="checkbox" checked={prepareWhatsapp}
-                  disabled={savingPayment || !normalizeWhatsappPhone(account.member.telefono)}
+                  disabled={savingPayment || savingPhone || !normalizeWhatsappPhone(account.member.telefono)}
                   onChange={(event) => setPrepareWhatsapp(event.target.checked)} />
                 <span><strong>Preparar mensaje para WhatsApp</strong>
                   <small>{normalizeWhatsappPhone(account.member.telefono)
@@ -510,7 +574,7 @@ export default function CollectionPage() {
                 </span>
               </label>
               <button type="submit" className="button button-primary"
-                disabled={savingPayment || !checkedPeriods.length || !account.bimonthlyAmount}>
+                disabled={savingPayment || savingPhone || !checkedPeriods.length || !account.bimonthlyAmount}>
                 {savingPayment ? "Registrando…" : "Registrar pago y descargar recibo"}
               </button>
             </div>

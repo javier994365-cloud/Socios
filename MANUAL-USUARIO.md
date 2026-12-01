@@ -137,6 +137,8 @@ El importe se puede corregir mientras no haya pagos cargados para ese año. Desp
 6. El sistema guarda el pago y descarga un PDF con los datos del socio y el estado de los seis períodos. El archivo se nombra con el teléfono, apellido, nombre y fecha del cobro. Si la descarga no comienza, usá **Descargar recibo PDF**.
 7. Para enviarlo, adjuntá el archivo descargado en WhatsApp y elegí el contacto correcto. El envío no es automático.
 
+Al seleccionar al socio, podés corregir el **Teléfono para WhatsApp** directamente en Cobranza. Presioná **Guardar teléfono** para actualizar también la ficha del socio. Se valida el formato argentino necesario para crear el enlace de WhatsApp, pero no se puede comprobar si el número tiene una cuenta activa.
+
 No cierres ni repitas la operación si aparece un error hasta comprobar el estado de los períodos. Un período se registra una sola vez para cada socio y año.
 
 ### Consultar pagos anteriores
