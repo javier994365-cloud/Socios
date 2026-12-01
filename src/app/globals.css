@@ -396,6 +396,7 @@ tbody tr:last-child td { border-bottom: 0; }
 .collection-report-pdf-option input { width: 16px; height: 16px; margin: 0; accent-color: var(--green); }
 .collection-report-sort { width: 220px; flex-shrink: 0; }
 .debt-report-table { table-layout: fixed; }
+.debt-report-table th { background: #ffe680; color: #212121; }
 .debt-report-table th:first-child { width: 9%; }
 .debt-report-table th:nth-child(2) { width: 23%; }
 .debt-report-table th:nth-child(3) { width: 14%; }
@@ -583,4 +584,6 @@ tbody tr:last-child td { border-bottom: 0; }
   .collection-report-table td { font-size: 12pt; }
   .debt-report-table { width: 100%; min-width: 0; table-layout: fixed; }
   .debt-report-table th, .debt-report-table td { font-size: 9pt; white-space: normal; }
+  .debt-report-table th, .debt-report-table td { height: auto; padding: 3px 4px; line-height: 1.1; }
+  .debt-report-table th { background: #ffe680 !important; color: #212121 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
 }

@@ -47,12 +47,13 @@ async function downloadDebtReport(report: DebtReport) {
   const columnWidths = [...fixedWidths, ...Array.from({ length: 6 }, () => periodWidth)];
   const headerY = 28;
   const headerHeight = 15;
-  const rowHeight = 10;
+  const rowHeight = 7.5;
+  const footerHeight = 12;
 
   function drawPageHeader() {
-    document.setFillColor(38, 100, 79);
+    document.setFillColor(255, 230, 128);
     document.rect(margin, 6, tableWidth, 12, "F");
-    document.setTextColor(255, 255, 255);
+    document.setTextColor(33, 54, 43);
     document.setFont("helvetica", "bold");
     document.setFontSize(15);
     document.text("INFORME DE CUOTAS ADEUDADAS", margin + 3, 14);
@@ -67,21 +68,22 @@ async function downloadDebtReport(report: DebtReport) {
     );
 
     document.setDrawColor(200, 210, 202);
-    document.setFillColor(241, 245, 240);
     document.setFont("helvetica", "bold");
     document.setFontSize(7.5);
     let x = margin;
     const fixedHeadings = ["N.º de socio", "Apellido y nombre", "Teléfono"];
     fixedHeadings.forEach((heading, index) => {
+      document.setFillColor(255, 230, 128);
       document.rect(x, headerY, columnWidths[index], headerHeight, "FD");
-      document.setTextColor(38, 100, 79);
+      document.setTextColor(33, 33, 33);
       document.text(heading, x + 2, headerY + 9);
       x += columnWidths[index];
     });
     paymentPeriods.forEach(({ label }, index) => {
       const width = columnWidths[index + fixedHeadings.length];
+      document.setFillColor(255, 230, 128);
       document.rect(x, headerY, width, headerHeight, "FD");
-      document.setTextColor(38, 100, 79);
+      document.setTextColor(33, 33, 33);
       const [firstMonth, secondMonth] = label.split(" - ");
       document.text(firstMonth, x + width / 2, headerY + 6, { align: "center" });
       document.text(secondMonth, x + width / 2, headerY + 11, { align: "center" });
@@ -106,7 +108,7 @@ async function downloadDebtReport(report: DebtReport) {
       visibleValue = `${visibleValue}…`;
     }
     const textX = align === "center" ? x + width / 2 : x + 2;
-    document.text(visibleValue, textX, y + 6.5, { align });
+    document.text(visibleValue, textX, y + 5, { align });
   }
 
   let y = drawPageHeader();
@@ -116,7 +118,7 @@ async function downloadDebtReport(report: DebtReport) {
     document.text(`No hay socios activos con cuotas adeudadas en ${report.year}.`, margin, y + 9);
   }
   for (const debtor of report.debtors) {
-    if (y + rowHeight > pageHeight - margin) {
+    if (y + rowHeight > pageHeight - margin - footerHeight) {
       document.addPage();
       y = drawPageHeader();
     }
@@ -145,10 +147,24 @@ async function downloadDebtReport(report: DebtReport) {
       }
       document.setFont("helvetica", "bold");
       document.setFontSize(8);
-      document.text(isDue ? "Adeuda" : "Pagó", x + width / 2, y + 6.5, { align: "center" });
+      document.text(isDue ? "Adeuda" : "Pagó", x + width / 2, y + 5, { align: "center" });
       x += width;
     });
     y += rowHeight;
+  }
+
+  const generatedDate = new Intl.DateTimeFormat("es-AR", {
+    dateStyle: "long",
+    timeZone: "America/Argentina/Buenos_Aires",
+  }).format(new Date());
+  const pageCount = document.getNumberOfPages();
+  for (let page = 1; page <= pageCount; page += 1) {
+    document.setPage(page);
+    document.setFont("helvetica", "normal");
+    document.setFontSize(8);
+    document.setTextColor(105, 119, 108);
+    document.text(`Fecha: ${generatedDate}`, margin, pageHeight - 5);
+    document.text(`Página ${page} de ${pageCount}`, pageWidth - margin, pageHeight - 5, { align: "right" });
   }
 
   document.save(`cuotas-adeudadas-${report.year}.pdf`);
