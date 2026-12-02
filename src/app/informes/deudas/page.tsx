@@ -56,7 +56,7 @@ async function downloadDebtReport(report: DebtReport) {
     document.setTextColor(33, 54, 43);
     document.setFont("helvetica", "bold");
     document.setFontSize(15);
-    document.text("INFORME DE CUOTAS ADEUDADAS", margin + 3, 14);
+    document.text("INFORME DE CUOTAS PENDIENTES", margin + 3, 14);
     document.setTextColor(105, 119, 108);
     document.setFont("helvetica", "normal");
     document.setFontSize(9);
@@ -115,7 +115,7 @@ async function downloadDebtReport(report: DebtReport) {
   if (!report.debtors.length) {
     document.setFont("helvetica", "normal");
     document.setFontSize(10);
-    document.text(`No hay socios activos con cuotas adeudadas en ${report.year}.`, margin, y + 9);
+    document.text(`No hay socios activos con cuotas pendientes en ${report.year}.`, margin, y + 9);
   }
   for (const debtor of report.debtors) {
     if (y + rowHeight > pageHeight - margin - footerHeight) {
@@ -147,7 +147,7 @@ async function downloadDebtReport(report: DebtReport) {
       }
       document.setFont("helvetica", "bold");
       document.setFontSize(8);
-      document.text(isDue ? "Adeuda" : "Pagó", x + width / 2, y + 5, { align: "center" });
+      document.text(isDue ? "_" : "P", x + width / 2, y + 5, { align: "center" });
       x += width;
     });
     y += rowHeight;
@@ -167,7 +167,7 @@ async function downloadDebtReport(report: DebtReport) {
     document.text(`Página ${page} de ${pageCount}`, pageWidth - margin, pageHeight - 5, { align: "right" });
   }
 
-  document.save(`cuotas-adeudadas-${report.year}.pdf`);
+  document.save(`cuotas-pendientes-${report.year}.pdf`);
 }
 
 export default function MemberDebtsPage() {
@@ -247,7 +247,7 @@ export default function MemberDebtsPage() {
       <section className="collection-report-content">
         <header className="collection-report-heading">
           <p className="eyebrow">CONTROL ANUAL · SOCIOS ACTIVOS</p>
-          <h1>Informe de cuotas adeudadas</h1>
+          <h1>Informe de cuotas pendientes</h1>
           {!loading && !error && <p>{debtorCount} {debtorCount === 1 ? "socio con deuda" : "socios con deuda"} · {unpaidPeriodCount} cuotas pendientes en {report?.year}</p>}
         </header>
 
@@ -263,7 +263,7 @@ export default function MemberDebtsPage() {
         {error && <p className="collection-message collection-error" role="alert"><CircleAlert size={17} />{error}</p>}
         {loading && <p className="collection-empty">Cargando informe…</p>}
         {report && !loading && !error && (report.debtors.length === 0
-          ? <p className="collection-empty">No hay socios activos con cuotas adeudadas en {report.year}.</p>
+          ? <p className="collection-empty">No hay socios activos con cuotas pendientes en {report.year}.</p>
           : <section className="collection-report-section">
             <div className="renditions-section-heading"><div>
               <h2>Detalle de cuotas pendientes</h2>
@@ -288,7 +288,7 @@ export default function MemberDebtsPage() {
                   {paymentPeriods.map(({ number }) => {
                     const isDue = debtor.unpaidPeriods.includes(number);
                     return <td key={number} className={isDue ? "debt-period-due" : "debt-period-paid"}>
-                      {isDue ? "Adeuda" : "Pagó"}
+                      {isDue ? "_" : "P"}
                     </td>;
                   })}
                 </tr>)}</tbody>
