@@ -191,6 +191,8 @@ tbody tr:last-child td { border-bottom: 0; }
 .password-logout { z-index: 1; margin-top: 12px; }
 .gate-foot { z-index: 1; display: flex; align-items: center; gap: 7px; margin-top: 28px; color: #89948c; font-size: 10px; }
 .gate-foot svg { color: #62846b; }
+.gate-help-link { z-index: 1; display: inline-flex; align-items: center; gap: 7px; margin-top: 23px; color: var(--green); font-size: 12px; text-decoration: none; }
+.gate-help-link:hover { text-decoration: underline; }
 .setup-copy { max-width: 400px; margin-bottom: 20px; line-height: 1.7; }
 .setup-list { z-index: 1; width: min(100%, 500px); padding: 5px 16px; border-left: 2px solid #9bb9a2; background: rgba(255,255,255,.55); }
 .setup-list p { display: flex; gap: 12px; align-items: baseline; color: #57665d; font-size: 11px; line-height: 1.7; }
@@ -388,6 +390,33 @@ tbody tr:last-child td { border-bottom: 0; }
 .rendition-confirm-form textarea { width: 100%; padding: 8px; border: 1px solid #e0e6df; border-radius: 3px; color: #37463d; font: inherit; resize: vertical; }
 .rendition-confirm-form .button { min-height: 39px; }
 .collection-report-heading { margin-bottom: 20px; }
+.help-page { min-height: 100vh; padding: 24px; background: var(--paper); }
+.help-toolbar { display: flex; max-width: 1200px; align-items: center; justify-content: space-between; gap: 12px; margin: 0 auto 20px; }
+.help-content { max-width: 1200px; margin: 0 auto; padding: 30px; border: 1px solid var(--line); border-radius: 5px; background: #fff; }
+.help-heading { margin-bottom: 22px; }
+.help-heading .eyebrow { display: flex; align-items: center; gap: 6px; }
+.help-heading h1 { margin: 0; font-family: var(--serif); font-size: 31px; font-weight: 400; }
+.help-heading > p:last-child { margin: 7px 0 0; color: var(--muted); font-size: 13px; }
+.help-category-nav { display: flex; flex-wrap: wrap; gap: 8px; padding-bottom: 19px; border-bottom: 1px solid var(--line); }
+.help-category-nav a { padding: 8px 11px; border: 1px solid #dfe7df; border-radius: 4px; background: #fbfcfa; color: #45554c; font-size: 11px; text-decoration: none; }
+.help-category-nav a:hover { border-color: #aebfb2; background: var(--green-soft); }
+.help-category { padding-top: 20px; scroll-margin-top: 16px; }
+.help-category h2 { margin: 0 0 10px; color: #39483e; font-size: 16px; font-weight: 600; }
+.help-questions { display: grid; gap: 8px; }
+.help-question { border: 1px solid var(--line); border-radius: 4px; background: #fff; }
+.help-question summary { padding: 13px 15px; color: #34453a; cursor: pointer; font-size: 13px; font-weight: 600; }
+.help-question summary:focus-visible { outline: 3px solid #b6d2c2; outline-offset: 2px; }
+.help-question[open] summary { border-bottom: 1px solid var(--line); background: #fbfcfa; }
+.help-answer { padding: 11px 15px 14px; color: #657168; font-size: 12px; line-height: 1.7; }
+.help-answer p { margin: 0 0 9px; }
+.help-answer p:last-child { margin-bottom: 0; }
+.help-answer ol, .help-answer ul { margin: 0 0 9px; padding-left: 21px; }
+.help-answer li + li { margin-top: 5px; }
+.help-answer a { color: var(--green); font-weight: 600; text-decoration: underline; text-underline-offset: 2px; }
+.help-screenshot { max-width: 900px; margin: 14px auto 4px; padding: 8px; border: 1px solid var(--line); border-radius: 4px; background: #fbfcfa; }
+.help-screenshot img { display: block; width: 100%; height: auto; border-radius: 2px; }
+.help-screenshot figcaption { margin-top: 8px; color: #78827c; font-size: 11px; line-height: 1.5; }
+.help-note { margin: 22px 0 0; padding: 12px 14px; border-left: 3px solid #d3b171; background: #fbf8f1; color: #786949; font-size: 11px; line-height: 1.6; }
 .collection-report-filter { display: flex; align-items: end; gap: 10px; margin-bottom: 20px; }
 .collection-report-filter .field { width: 160px; }
 .collection-report-detail-heading { align-items: flex-end; }
@@ -498,6 +527,16 @@ tbody tr:last-child td { border-bottom: 0; }
   .collection-phone-editor .button { width: 100%; }
   .renditions-page, .collection-report-page { padding: 14px; }
   .renditions-content, .collection-report-content { padding: 20px; }
+  .help-page { padding: 14px; }
+  .help-toolbar { align-items: stretch; flex-wrap: wrap; }
+  .help-toolbar > * { flex: 1; }
+  .help-toolbar .account-identity-controls { width: 100%; justify-content: space-between; }
+  .help-content { padding: 20px; }
+  .help-heading h1 { font-size: 27px; }
+  .help-category-nav { gap: 6px; }
+  .help-category-nav a { flex: 1 1 130px; text-align: center; }
+  .help-question summary { padding: 12px; }
+  .help-answer { padding: 10px 12px 13px; }
   .renditions-toolbar, .collection-report-toolbar { align-items: stretch; flex-wrap: wrap; }
   .renditions-toolbar > *, .collection-report-toolbar > * { flex: 1; }
   .rendition-submit-bar { align-items: stretch; flex-direction: column; }

@@ -6,6 +6,7 @@ Este manual explica, paso a paso y sin necesidad de conocimientos técnicos, có
 
 - Necesitás la dirección de la página y el nombre de usuario y la contraseña que te entregó la persona administradora.
 - Abrí la página en un navegador de internet, por ejemplo Chrome, Edge o Firefox.
+- Para consultar pasos con capturas, abrí **Ayuda y preguntas frecuentes** en la pantalla de inicio o en el menú lateral.
 - Si algo no sale como esperabas, no repitas muchas veces la operación. Anotá el mensaje que aparece y pedí ayuda a la persona encargada del sistema.
 
 ## 1. Ingresar al sistema
@@ -82,14 +83,14 @@ Esta opción está disponible para Secretaría y Administración.
 
 Este listado incluye a todos los socios activos; no depende de la búsqueda que hayas hecho en el padrón.
 
-### Ver cuotas adeudadas
+### Ver cuotas pendientes
 
 Esta opción está disponible para Administración, Secretaría y Cobradores. Muestra solo socios activos con períodos sin pagos registrados en el año seleccionado.
 
 1. En el menú, presioná **Socios con deuda**.
 2. Elegí el año y presioná **Consultar año**.
-3. Revisá el número de socio, apellido y nombre, teléfono y el estado **Debe/Pagado** de cada uno de los seis bimestres.
-4. Para descargar el informe en PDF, presioná **Descargar PDF**. El archivo se guarda con el nombre `cuotas-adeudadas-año.pdf`.
+3. Revisá el número de socio, apellido y nombre, teléfono y el estado de cada uno de los seis bimestres. **_** indica una cuota pendiente y **P** una cuota pagada.
+4. Para descargar el informe en PDF, presioná **Descargar PDF**. El archivo se guarda con el nombre `cuotas-pendientes-año.pdf`.
 
 ## 8. Importar una planilla
 
