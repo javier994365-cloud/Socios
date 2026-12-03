@@ -43,8 +43,9 @@ Esta opción está disponible para Secretaría y Administración.
 1. Presioná **Nuevo socio**.
 2. Completá **N.º de socio** y **DNI**. Son los únicos datos obligatorios.
 3. Si los tenés, completá también los demás datos: legajo, acta, apellido, nombre, fecha de nacimiento, teléfono, domicilio y otros.
-4. Revisá los datos y presioná **Crear socio**.
-5. Si necesitás archivar la ficha, presioná **Ficha PDF** para descargarla. El PDF se genera en una hoja A4.
+4. Si querés descargar la ficha al crear el socio, marcá **Imprimir ficha al crear**.
+5. Revisá los datos y presioná **Crear socio**. El socio se guarda y el formulario queda abierto y limpio para cargar otro. Si marcaste la casilla, también se descarga el PDF en una hoja A4.
+6. Para volver a descargar una ficha ya creada, abrila y presioná **Ficha PDF**.
 
 Si aparece un error, revisá que el número de socio sea correcto y que el DNI esté completo. No se puede crear otra ficha con un número de socio o DNI que ya esté registrado.
 
@@ -54,7 +55,7 @@ Esta opción está disponible para Secretaría y Administración.
 
 1. Buscá a la persona y abrí su ficha.
 2. Corregí o completá los campos necesarios.
-3. Presioná **Guardar cambios** para conservar los cambios o **Ficha PDF** para descargar la ficha con los datos que aparecen en pantalla.
+3. Presioná **Guardar cambios** para conservar los cambios o **Ficha PDF** para volver a descargar la ficha con los datos que aparecen en pantalla.
 
 Si abriste la ficha por error, presioná **Cancelar**. El sistema guarda los cambios solo después de presionar **Guardar cambios**.
 
@@ -144,9 +145,9 @@ El importe se puede corregir mientras no haya pagos cargados para ese año. Desp
 2. Buscá al socio por número, DNI o nombre y seleccionalo.
 3. El año actual aparece seleccionado. Si el pago corresponde a otro año, escribilo y presioná **Consultar año**.
 4. Revisá los seis períodos. Los ya pagados muestran el importe y la fecha; no se pueden volver a marcar.
-5. Marcá uno o varios períodos pendientes, revisá la fecha del pago y el total, y presioná **Registrar pago y descargar recibo**.
-6. El sistema guarda el pago y descarga un PDF con los datos del socio, el total recibido en ese cobro y el estado de los seis períodos. El archivo se nombra con el teléfono, apellido, nombre y fecha del cobro. Si la descarga no comienza, usá **Descargar recibo PDF**.
-7. Para enviarlo, adjuntá el archivo descargado en WhatsApp y elegí el contacto correcto. El envío no es automático.
+5. Marcá uno o varios períodos pendientes, revisá la fecha del pago y el total, y presioná **Registrar pago**. El pago se guarda sin abrir automáticamente el PDF.
+6. Si marcaste **Preparar mensaje para WhatsApp**, presioná **Abrir WhatsApp con el mensaje** para revisarlo y enviarlo. Si no se abre WhatsApp, usá **Copiar mensaje** y pegalo manualmente. El envío del mensaje no es automático.
+7. Para guardar el recibo, presioná **Descargar recibo PDF**. El archivo incluye los datos del socio, el total recibido en ese cobro y el estado de los seis períodos; se nombra con el teléfono, apellido, nombre y fecha del cobro. Si necesitás enviarlo, adjuntalo por separado en WhatsApp.
 
 Al seleccionar al socio, podés corregir el **Teléfono para WhatsApp** directamente en Cobranza. Presioná **Guardar teléfono** para actualizar también la ficha del socio. Se valida el formato argentino necesario para crear el enlace de WhatsApp, pero no se puede comprobar si el número tiene una cuenta activa.
 

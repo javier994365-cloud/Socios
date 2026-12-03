@@ -2,7 +2,7 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, CircleAlert, CreditCard, Download, MessageCircle, Pencil, Search } from "lucide-react";
+import { ArrowLeft, CircleAlert, Copy, CreditCard, Download, MessageCircle, Pencil, Search } from "lucide-react";
 import { AccountIdentity } from "@/app/account-identity";
 import { paymentPeriods } from "@/lib/payments";
 import { normalizeWhatsappPhone } from "@/lib/whatsapp";
@@ -35,7 +35,7 @@ type Account = {
 };
 
 type AnnualFee = { year: number; amount: string; updatedAt: string; locked: boolean };
-type WhatsappDraft = { phone: string; message: string };
+type WhatsappDraft = { phone: string; displayPhone: string; message: string };
 
 function todayValue() {
   const today = new Date();
@@ -162,12 +162,14 @@ export default function CollectionPage() {
   const [receipt, setReceipt] = useState<PaymentReceipt | null>(null);
   const [prepareWhatsapp, setPrepareWhatsapp] = useState(false);
   const [whatsappDraft, setWhatsappDraft] = useState<WhatsappDraft | null>(null);
+  const [whatsappCopyStatus, setWhatsappCopyStatus] = useState<"copied" | "error" | null>(null);
   const [feeRecords, setFeeRecords] = useState<AnnualFee[]>([]);
   const [feeAmount, setFeeAmount] = useState("");
   const [savingFee, setSavingFee] = useState(false);
   const [notice, setNotice] = useState("");
   const [error, setError] = useState("");
   const [downloadingReceiptId, setDownloadingReceiptId] = useState<string | null>(null);
+  const [downloadingCurrentReceipt, setDownloadingCurrentReceipt] = useState(false);
 
   const filteredMembers = useMemo(() => {
     const terms = normalizeSearch(memberSearch).trim().split(/\s+/).filter(Boolean);
@@ -268,6 +270,7 @@ export default function CollectionPage() {
     setNotice("");
     setReceipt(null);
     setWhatsappDraft(null);
+    setWhatsappCopyStatus(null);
     setYear(nextYear);
   }
 
@@ -327,6 +330,7 @@ export default function CollectionPage() {
         ? { ...member, telefono: savedPhone }
         : member));
       setWhatsappDraft(null);
+      setWhatsappCopyStatus(null);
       setPrepareWhatsapp(false);
       setPhoneNotice("Teléfono actualizado en el registro del socio.");
     } catch (saveError) {
@@ -346,6 +350,7 @@ export default function CollectionPage() {
       : null;
     setError("");
     setNotice("");
+    setWhatsappCopyStatus(null);
     setSavingPayment(true);
     try {
       const result = await responseJson(await fetch("/api/payments", {
@@ -367,6 +372,7 @@ export default function CollectionPage() {
       setWhatsappDraft(whatsappPhone && account
         ? {
           phone: whatsappPhone,
+          displayPhone: account.member.telefono ?? whatsappPhone,
           message: [
             `Apellido y nombre: ${[account.member.apellido, account.member.nombre].filter(Boolean).join(", ") || "Sin nombre cargado"}`,
             `Cuota(s) pagada(s): ${paidPeriods.map((period) => paymentPeriods[period - 1]?.label ?? `Período ${period}`).join(", ")}`,
@@ -376,13 +382,6 @@ export default function CollectionPage() {
         }
         : null);
       setPrepareWhatsapp(false);
-      try {
-        await downloadReceipt(result.receipt);
-      } catch (downloadError) {
-        setError(downloadError instanceof Error
-          ? `El pago se guardó, pero no se pudo descargar el PDF. Usá el botón para volver a intentarlo. ${downloadError.message}`
-          : "El pago se guardó, pero no se pudo descargar el PDF. Usá el botón para volver a intentarlo.");
-      }
       try {
         const refreshed = await responseJson(await fetch(`/api/payments?memberId=${encodeURIComponent(selectedMemberId)}&year=${year}`));
         setAccount(refreshed);
@@ -396,6 +395,31 @@ export default function CollectionPage() {
       setError(saveError instanceof Error ? saveError.message : "No se pudo registrar el pago.");
     } finally {
       setSavingPayment(false);
+    }
+  }
+
+  async function downloadCurrentReceipt() {
+    if (!receipt) return;
+    setError("");
+    setDownloadingCurrentReceipt(true);
+    try {
+      await downloadReceipt(receipt);
+    } catch (downloadError) {
+      setError(downloadError instanceof Error
+        ? `El pago ya está registrado, pero no se pudo descargar el recibo. Volvé a intentarlo. ${downloadError.message}`
+        : "El pago ya está registrado, pero no se pudo descargar el recibo. Volvé a intentarlo.");
+    } finally {
+      setDownloadingCurrentReceipt(false);
+    }
+  }
+
+  async function copyWhatsappMessage() {
+    if (!whatsappDraft) return;
+    try {
+      await navigator.clipboard.writeText(whatsappDraft.message);
+      setWhatsappCopyStatus("copied");
+    } catch {
+      setWhatsappCopyStatus("error");
     }
   }
 
@@ -474,6 +498,7 @@ export default function CollectionPage() {
               setSelectedMemberId(event.target.value);
               setReceipt(null);
               setWhatsappDraft(null);
+              setWhatsappCopyStatus(null);
               setPrepareWhatsapp(false);
               setPhoneError("");
               setPhoneNotice("");
@@ -577,23 +602,37 @@ export default function CollectionPage() {
               </label>
               <button type="submit" className="button button-primary"
                 disabled={savingPayment || savingPhone || !checkedPeriods.length || !account.bimonthlyAmount}>
-                {savingPayment ? "Registrando…" : "Registrar pago y descargar recibo"}
+                {savingPayment ? "Registrando…" : "Registrar pago"}
               </button>
             </div>
           </form>
-          {receipt && <div className="receipt-download">
-            <span>Recibo N.º {receipt.number} generado.</span>
-            <button type="button" className="button button-outline" onClick={() => void downloadReceipt(receipt)}>
-              <Download size={16} />Descargar recibo PDF
+        </section>}
+
+        {whatsappDraft && whatsappUrl && <div className="whatsapp-message-actions">
+          <div className="whatsapp-message-copy">
+            <p>El mensaje para {whatsappDraft.displayPhone} está preparado. Revisalo en WhatsApp antes de enviarlo.</p>
+            <pre className="whatsapp-draft-text">{whatsappDraft.message}</pre>
+            {whatsappCopyStatus === "copied" && <p className="whatsapp-copy-feedback" role="status">Mensaje copiado. Ya podés pegarlo en WhatsApp.</p>}
+            {whatsappCopyStatus === "error" && <p className="whatsapp-copy-feedback whatsapp-copy-error" role="alert">
+              No se pudo copiar. Mantené presionado el mensaje para seleccionarlo y copiarlo.
+            </p>}
+          </div>
+          <div className="whatsapp-action-buttons">
+            <button type="button" className="button button-outline" onClick={() => void copyWhatsappMessage()}>
+              <Copy size={16} />Copiar mensaje
             </button>
-          </div>}
-          {whatsappUrl && <div className="whatsapp-message-actions">
-            <p>El mensaje para {account.member.telefono} está preparado. Revisalo en WhatsApp antes de enviarlo. El PDF se descarga por separado.</p>
-            <a className="button button-outline" href={whatsappUrl} target="_blank" rel="noopener noreferrer">
+            <a className="button button-outline" href={whatsappUrl}>
               <MessageCircle size={16} />Abrir WhatsApp con el mensaje
             </a>
-          </div>}
-        </section>}
+          </div>
+        </div>}
+        {receipt && <div className="receipt-download">
+          <span>Recibo N.º {receipt.number} generado. Podés descargarlo cuando quieras.</span>
+          <button type="button" className="button button-outline" onClick={() => void downloadCurrentReceipt()}
+            disabled={downloadingCurrentReceipt}>
+            <Download size={16} />{downloadingCurrentReceipt ? "Generando…" : "Descargar recibo PDF"}
+          </button>
+        </div>}
 
         {account && <section className="history-section">
           <div className="history-heading"><div><h2>Historial de pagos</h2><p>Total abonado: <strong>{money(account.totalPaid)}</strong></p></div></div>

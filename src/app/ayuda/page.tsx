@@ -72,7 +72,8 @@ const faqSections = [
           <>
             <p>Secretaría y Administración pueden crear fichas. Cobradores también pueden editarlas, pero no crear nuevas.</p>
             <ol>
-              <li>Para crear una ficha, presioná <strong>Nuevo socio</strong> y completá el número de socio y el DNI, que son obligatorios.</li>
+              <li>Para crear una ficha, presioná <strong>Nuevo socio</strong> y completá el número de socio y el DNI, que son obligatorios. Marcá <strong>Imprimir ficha al crear</strong> si también querés descargar el PDF.</li>
+              <li>Después de crear el socio, el formulario queda abierto y limpio para cargar el siguiente. Para volver a descargar una ficha existente, abrila y presioná <strong>Ficha PDF</strong>.</li>
               <li>Para corregir una ficha, buscá a la persona y abrila.</li>
               <li>Completá o corregí los datos y presioná <strong>Guardar cambios</strong>.</li>
             </ol>
@@ -127,7 +128,9 @@ const faqSections = [
             <ol>
               <li>En <Link href="/cobranza">Cobranza</Link>, buscá y seleccioná al socio.</li>
               <li>Elegí el año y marcá uno o varios períodos pendientes.</li>
-              <li>Revisá la fecha y el total, y presioná <strong>Registrar pago y descargar recibo</strong>.</li>
+              <li>Revisá la fecha y el total, y presioná <strong>Registrar pago</strong>.</li>
+              <li>Si preparaste el mensaje, abrí WhatsApp para revisarlo y enviarlo; también podés copiar el texto del mensaje.</li>
+              <li>Descargá el recibo con el botón correspondiente. Si querés enviarlo, adjuntalo por separado en WhatsApp.</li>
             </ol>
             <HelpScreenshot
               src="/ayuda/registrar-pago-pasos-demo.png"
@@ -149,7 +152,7 @@ const faqSections = [
       {
         question: "¿El recibo se envía automáticamente por WhatsApp?",
         answer: (
-          <p>No. El sistema descarga el recibo en PDF. Para enviarlo, adjuntá ese archivo a un mensaje de WhatsApp y verificá que elegiste el contacto correcto.</p>
+          <p>No. El pago se registra primero y el recibo PDF se descarga con su botón. Si marcaste <strong>Preparar mensaje para WhatsApp</strong>, podés abrir WhatsApp con el texto listo o copiar el mensaje; revisá los datos y presioná enviar. El recibo PDF se adjunta por separado.</p>
         ),
       },
       {

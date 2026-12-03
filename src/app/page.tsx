@@ -130,6 +130,15 @@ function dateInputValue(date: string | null) {
   return dateOnlyValue(date) ?? "";
 }
 
+function newMemberForm(): MemberInput {
+  return {
+    ...blankMember,
+    sexo: "Femenino",
+    tipoSocio: "Jubilado",
+    localidad: "Urdinarrain",
+  };
+}
+
 function csvEscape(value: unknown) {
   const text = value === null || value === undefined ? "" : String(value);
   return `"${text.replace(/"/g, '""')}"`;
@@ -291,22 +300,20 @@ function SetupScreen() {
   );
 }
 
-function MemberDialog({ member, canEdit, onClose, onSaved }: {
+function MemberDialog({ member, canEdit, onClose, onSaved, onCreated }: {
   member: Member | null;
   canEdit: boolean;
   onClose: () => void;
   onSaved: () => void;
+  onCreated: () => void;
 }) {
-  const [form, setForm] = useState<MemberInput>(() => member ? { ...member } : {
-    ...blankMember,
-    sexo: "Femenino",
-    tipoSocio: "Jubilado",
-    localidad: "Urdinarrain",
-  });
+  const [form, setForm] = useState<MemberInput>(() => member ? { ...member } : newMemberForm());
   const [error, setError] = useState("");
+  const [success, setSuccess] = useState("");
   const [busy, setBusy] = useState(false);
   const [printing, setPrinting] = useState(false);
   const [pdfError, setPdfError] = useState("");
+  const [printAfterCreate, setPrintAfterCreate] = useState(false);
 
   function update(field: keyof MemberInput, value: string) {
     const nextValue = field === "numeroSocio" ? (value ? Number(value) : 0) : value || null;
@@ -328,6 +335,8 @@ function MemberDialog({ member, canEdit, onClose, onSaved }: {
   async function submit(event: React.FormEvent<HTMLFormElement>) {
     event.preventDefault();
     setError("");
+    setSuccess("");
+    setPdfError("");
     const changedFields: Partial<MemberInput> = {};
     if (member) {
       for (const field of Object.keys(form) as (keyof MemberInput)[]) {
@@ -339,18 +348,45 @@ function MemberDialog({ member, canEdit, onClose, onSaved }: {
       }
     }
     setBusy(true);
-    const response = await fetch(member ? `/api/members/${member.id}` : "/api/members", {
-      method: member ? "PATCH" : "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify(member ? changedFields : { ...form, numeroSocio: Number(form.numeroSocio) }),
-    });
-    const result = await response.json();
-    setBusy(false);
-    if (!response.ok) {
-      setError(result.error ?? "No se pudo guardar el socio.");
-      return;
+    try {
+      const response = await fetch(member ? `/api/members/${member.id}` : "/api/members", {
+        method: member ? "PATCH" : "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(member ? changedFields : { ...form, numeroSocio: Number(form.numeroSocio) }),
+      });
+      const result = await response.json();
+      if (!response.ok) {
+        setError(result.error ?? "No se pudo guardar el socio.");
+        return;
+      }
+      if (member) {
+        onSaved();
+        return;
+      }
+
+      const shouldPrint = printAfterCreate;
+      setForm(newMemberForm());
+      setPrintAfterCreate(false);
+      onCreated();
+      if (shouldPrint) {
+        setPrinting(true);
+        try {
+          await downloadMemberSheet(form);
+          setSuccess("Socio creado y ficha generada. El formulario está listo para cargar otro socio.");
+        } catch (cause) {
+          const reason = cause instanceof Error ? `: ${cause.message}` : "";
+          setPdfError(`El socio se guardó, pero no se pudo generar la ficha en PDF${reason}`);
+        } finally {
+          setPrinting(false);
+        }
+      } else {
+        setSuccess("Socio creado. El formulario está listo para cargar otro socio.");
+      }
+    } catch (cause) {
+      setError(cause instanceof Error ? cause.message : "No se pudo guardar el socio.");
+    } finally {
+      setBusy(false);
     }
-    onSaved();
   }
 
   const textField = (field: keyof MemberInput, label: string, required = false, type = "text") => (
@@ -405,11 +441,16 @@ function MemberDialog({ member, canEdit, onClose, onSaved }: {
           </div>
           {canEdit && <p className="required-note">* Datos obligatorios</p>}
           {error && <p className="form-error">{error}</p>}
+          {success && <p className="form-success" role="status">{success}</p>}
           {pdfError && <p className="form-error">{pdfError}</p>}
+          {!member && canEdit && <label className="print-option">
+            <input type="checkbox" checked={printAfterCreate} onChange={(event) => setPrintAfterCreate(event.target.checked)} />
+            Imprimir ficha al crear
+          </label>}
           <div className="modal-actions">
-            <button type="button" className="button button-outline" onClick={() => void printMemberSheet()} disabled={printing}>
+            {member && <button type="button" className="button button-outline" onClick={() => void printMemberSheet()} disabled={printing}>
               <Printer size={16} />{printing ? "Generando…" : "Ficha PDF"}
-            </button>
+            </button>}
             <button type="button" className="button button-quiet" onClick={onClose}>{canEdit ? "Cancelar" : "Cerrar"}</button>
             {canEdit && <button type="submit" className="button button-primary" disabled={busy}>
               {busy ? "Guardando…" : <>{member ? "Guardar cambios" : "Crear socio"}<Check size={16} /></>}
@@ -711,7 +752,8 @@ export default function Home() {
           <div className="topbar-user">
             <span className="user-avatar"><UserRound size={16} /></span>
             <span className="topbar-user-info"><strong>{currentUser?.username}</strong><small>{currentUser ? roleLabel(currentUser.role) : ""}</small></span>
-            <button type="button" className="topbar-password-button" onClick={() => setPasswordDialogOpen(true)}>
+            <button type="button" className="topbar-password-button" aria-label="Cambiar clave"
+              onClick={() => setPasswordDialogOpen(true)}>
               <KeyRound size={15} />Cambiar clave
             </button>
           </div>
@@ -770,7 +812,10 @@ export default function Home() {
           <footer className="page-footer"><span>Centro de Jubilados</span><span>PADRÓN DIGITAL · {new Date().getFullYear()}</span></footer>
         </section>
       </div>
-      {dialog === "member" && <MemberDialog member={selected} canEdit={canEditMembers} onClose={() => setDialog(null)} onSaved={() => { setDialog(null); loadMembers(); }} />}
+      {dialog === "member" && <MemberDialog member={selected} canEdit={canEditMembers}
+        onClose={() => setDialog(null)}
+        onSaved={() => { setDialog(null); loadMembers(); }}
+        onCreated={() => { void loadMembers(); }} />}
       {dialog === "import" && canImportMembers && <ImportDialog onClose={() => setDialog(null)} onImported={loadMembers} />}
       {passwordDialogOpen && currentUser && <PasswordChangeForm user={currentUser} forced={false}
         onClose={() => setPasswordDialogOpen(false)}
