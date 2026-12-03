@@ -66,7 +66,7 @@ export default function ReportPage() {
         {error && <p className="report-error" role="alert"><CircleAlert size={17} />{error}</p>}
         {!loading && !error && !members.length && <p className="report-message">No hay socios activos para mostrar.</p>}
         {!loading && !error && members.length > 0 && <div className="report-table-wrap">
-          <table className="report-table">
+          <table className="report-table active-members-table">
             <thead>
               <tr>
                 <th>N.º de socio</th>

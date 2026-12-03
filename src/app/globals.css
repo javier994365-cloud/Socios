@@ -625,6 +625,14 @@ tbody tr:last-child td { border-bottom: 0; }
   .report-table tbody tr { display: table-row; padding: 0; border: 0; }
   .report-table td { display: table-cell; padding: 6pt; border: .5pt solid #888; }
   .report-table td::before { display: none; }
+  .active-members-table { table-layout: fixed; }
+  .active-members-table th, .active-members-table td { padding: 3pt 4pt; line-height: 1.1; }
+  .active-members-table th:nth-child(1), .active-members-table th:nth-child(2) { width: 9%; }
+  .active-members-table th:nth-child(3), .active-members-table th:nth-child(4),
+  .active-members-table th:nth-child(6) { width: 14.33%; }
+  .active-members-table th:nth-child(5) { width: 9%; }
+  .active-members-table th:nth-child(7) { width: 30.01%; }
+  .active-members-table th:nth-child(1), .active-members-table th:nth-child(2) { white-space: nowrap; }
   .renditions-toolbar, .collection-report-toolbar, .rendition-submit-bar,
   .rendition-confirm-form, .rendition-list-table button { display: none !important; }
   .renditions-page, .collection-report-page { padding: 0; background: #fff; }
