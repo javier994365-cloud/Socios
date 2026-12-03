@@ -345,10 +345,15 @@ tbody tr:last-child td { border-bottom: 0; }
 .payment-actions { display: flex; align-items: end; justify-content: space-between; gap: 15px; margin-top: 15px; padding: 14px; border: 1px solid #e7ebe5; border-radius: 4px; background: #fbfcfa; }
 .payment-actions .field { width: 170px; }
 .payment-actions p { margin: 0 auto 8px 0; color: #647168; font-size: 12px; }
+.whatsapp-options { display: flex; min-width: 0; max-width: 250px; flex: 0 1 250px; flex-direction: column; gap: 9px; }
 .whatsapp-opt-in { display: flex; max-width: 230px; align-items: flex-start; gap: 8px; color: #506258; font-size: 11px; }
 .whatsapp-opt-in input { margin: 2px 0 0; accent-color: var(--green); }
 .whatsapp-opt-in span { display: flex; flex-direction: column; gap: 3px; }
 .whatsapp-opt-in small { color: #87918a; font-size: 10px; line-height: 1.4; }
+.whatsapp-web-option { display: flex; max-width: calc(100% - 22px); align-items: flex-start; gap: 8px; margin-left: 22px; color: #506258; font-size: 11px; }
+.whatsapp-web-option input { margin: 2px 0 0; accent-color: var(--green); }
+.whatsapp-web-option span { display: flex; flex-direction: column; gap: 3px; }
+.whatsapp-web-option small { color: #87918a; font-size: 10px; line-height: 1.4; }
 .receipt-download { display: flex; align-items: center; justify-content: space-between; gap: 12px; margin-top: 12px; padding: 12px; border: 1px solid #d5e8d9; border-radius: 4px; color: #397454; font-size: 12px; }
 .whatsapp-message-actions { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; margin-top: 10px; padding: 12px; border: 1px solid #d5e8d9; border-radius: 4px; background: #f7fbf7; }
 .whatsapp-message-actions p { margin: 0; color: #647168; font-size: 11px; }
@@ -567,7 +572,8 @@ tbody tr:last-child td { border-bottom: 0; }
   .payment-actions .field { width: 100%; }
   .payment-actions p { margin: 0; }
   .payment-actions .button { width: 100%; }
-  .whatsapp-opt-in { max-width: none; }
+  .whatsapp-options { width: 100%; max-width: none; flex-basis: auto; }
+  .whatsapp-opt-in, .whatsapp-web-option { max-width: none; }
   .whatsapp-message-actions { align-items: stretch; flex-direction: column; }
   .whatsapp-action-buttons { width: 100%; }
   .whatsapp-message-actions .button { width: 100%; }

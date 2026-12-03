@@ -129,7 +129,7 @@ const faqSections = [
               <li>En <Link href="/cobranza">Cobranza</Link>, buscá y seleccioná al socio.</li>
               <li>Elegí el año y marcá uno o varios períodos pendientes.</li>
               <li>Revisá la fecha y el total, y presioná <strong>Registrar pago</strong>.</li>
-              <li>Si preparaste el mensaje, abrí WhatsApp para revisarlo y enviarlo; también podés copiar el texto del mensaje.</li>
+              <li>Si preparaste el mensaje, abrí WhatsApp para revisarlo y enviarlo; también podés copiar el texto. En una PC, marcá <strong>Abrir con WhatsApp Web (PC)</strong> antes de registrar el pago.</li>
               <li>Descargá el recibo con el botón correspondiente. Si querés enviarlo, adjuntalo por separado en WhatsApp.</li>
             </ol>
             <HelpScreenshot

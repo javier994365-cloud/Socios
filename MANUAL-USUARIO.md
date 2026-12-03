@@ -146,7 +146,7 @@ El importe se puede corregir mientras no haya pagos cargados para ese año. Desp
 3. El año actual aparece seleccionado. Si el pago corresponde a otro año, escribilo y presioná **Consultar año**.
 4. Revisá los seis períodos. Los ya pagados muestran el importe y la fecha; no se pueden volver a marcar.
 5. Marcá uno o varios períodos pendientes, revisá la fecha del pago y el total, y presioná **Registrar pago**. El pago se guarda sin abrir automáticamente el PDF.
-6. Si marcaste **Preparar mensaje para WhatsApp**, presioná **Abrir WhatsApp con el mensaje** para revisarlo y enviarlo. Si no se abre WhatsApp, usá **Copiar mensaje** y pegalo manualmente. El envío del mensaje no es automático.
+6. Si marcaste **Preparar mensaje para WhatsApp**, presioná **Abrir WhatsApp con el mensaje** para revisarlo y enviarlo. En una PC, marcá también **Abrir con WhatsApp Web (PC)** antes de registrar el pago. Si no se abre WhatsApp, usá **Copiar mensaje** y pegalo manualmente. El envío del mensaje no es automático.
 7. Para guardar el recibo, presioná **Descargar recibo PDF**. El archivo incluye los datos del socio, el total recibido en ese cobro y el estado de los seis períodos; se nombra con el teléfono, apellido, nombre y fecha del cobro. Si necesitás enviarlo, adjuntalo por separado en WhatsApp.
 
 Al seleccionar al socio, podés corregir el **Teléfono para WhatsApp** directamente en Cobranza. Presioná **Guardar teléfono** para actualizar también la ficha del socio. Se valida el formato argentino necesario para crear el enlace de WhatsApp, pero no se puede comprobar si el número tiene una cuenta activa.

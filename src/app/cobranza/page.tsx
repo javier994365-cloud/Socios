@@ -35,7 +35,7 @@ type Account = {
 };
 
 type AnnualFee = { year: number; amount: string; updatedAt: string; locked: boolean };
-type WhatsappDraft = { phone: string; displayPhone: string; message: string };
+type WhatsappDraft = { phone: string; displayPhone: string; message: string; useWeb: boolean };
 
 function todayValue() {
   const today = new Date();
@@ -161,6 +161,7 @@ export default function CollectionPage() {
   const [savingPayment, setSavingPayment] = useState(false);
   const [receipt, setReceipt] = useState<PaymentReceipt | null>(null);
   const [prepareWhatsapp, setPrepareWhatsapp] = useState(false);
+  const [useWhatsappWeb, setUseWhatsappWeb] = useState(false);
   const [whatsappDraft, setWhatsappDraft] = useState<WhatsappDraft | null>(null);
   const [whatsappCopyStatus, setWhatsappCopyStatus] = useState<"copied" | "error" | null>(null);
   const [feeRecords, setFeeRecords] = useState<AnnualFee[]>([]);
@@ -270,6 +271,7 @@ export default function CollectionPage() {
     setNotice("");
     setReceipt(null);
     setWhatsappDraft(null);
+    setUseWhatsappWeb(false);
     setWhatsappCopyStatus(null);
     setYear(nextYear);
   }
@@ -330,6 +332,7 @@ export default function CollectionPage() {
         ? { ...member, telefono: savedPhone }
         : member));
       setWhatsappDraft(null);
+      setUseWhatsappWeb(false);
       setWhatsappCopyStatus(null);
       setPrepareWhatsapp(false);
       setPhoneNotice("Teléfono actualizado en el registro del socio.");
@@ -345,6 +348,7 @@ export default function CollectionPage() {
     if (!selectedMemberId || !checkedPeriods.length) return;
     const paidPeriods = [...checkedPeriods];
     const shouldPrepareWhatsapp = prepareWhatsapp;
+    const shouldUseWhatsappWeb = shouldPrepareWhatsapp && useWhatsappWeb;
     const whatsappPhone = shouldPrepareWhatsapp && account
       ? normalizeWhatsappPhone(account.member.telefono)
       : null;
@@ -373,6 +377,7 @@ export default function CollectionPage() {
         ? {
           phone: whatsappPhone,
           displayPhone: account.member.telefono ?? whatsappPhone,
+          useWeb: shouldUseWhatsappWeb,
           message: [
             `Apellido y nombre: ${[account.member.apellido, account.member.nombre].filter(Boolean).join(", ") || "Sin nombre cargado"}`,
             `Cuota(s) pagada(s): ${paidPeriods.map((period) => paymentPeriods[period - 1]?.label ?? `Período ${period}`).join(", ")}`,
@@ -382,6 +387,7 @@ export default function CollectionPage() {
         }
         : null);
       setPrepareWhatsapp(false);
+      setUseWhatsappWeb(false);
       try {
         const refreshed = await responseJson(await fetch(`/api/payments?memberId=${encodeURIComponent(selectedMemberId)}&year=${year}`));
         setAccount(refreshed);
@@ -441,7 +447,9 @@ export default function CollectionPage() {
     period.status === "pendiente" && checkedPeriods.includes(period.number),
   ) ?? [];
   const whatsappUrl = whatsappDraft
-    ? `https://wa.me/${whatsappDraft.phone}?text=${encodeURIComponent(whatsappDraft.message)}`
+    ? whatsappDraft.useWeb
+      ? `https://web.whatsapp.com/send?phone=${whatsappDraft.phone}&text=${encodeURIComponent(whatsappDraft.message)}`
+      : `https://wa.me/${whatsappDraft.phone}?text=${encodeURIComponent(whatsappDraft.message)}`
     : null;
 
   return (
@@ -498,6 +506,7 @@ export default function CollectionPage() {
               setSelectedMemberId(event.target.value);
               setReceipt(null);
               setWhatsappDraft(null);
+              setUseWhatsappWeb(false);
               setWhatsappCopyStatus(null);
               setPrepareWhatsapp(false);
               setPhoneError("");
@@ -590,16 +599,33 @@ export default function CollectionPage() {
                 <input type="date" value={paymentDate} onChange={(event) => setPaymentDate(event.target.value)} required />
               </label>
               <p>{pendingSelectedPeriods.length} {pendingSelectedPeriods.length === 1 ? "período seleccionado" : "períodos seleccionados"} · Total {money(pendingSelectedPeriods.length * Number(account.bimonthlyAmount ?? 0))}</p>
-              <label className="whatsapp-opt-in">
-                <input type="checkbox" checked={prepareWhatsapp}
-                  disabled={savingPayment || savingPhone || !normalizeWhatsappPhone(account.member.telefono)}
-                  onChange={(event) => setPrepareWhatsapp(event.target.checked)} />
-                <span><strong>Preparar mensaje para WhatsApp</strong>
-                  <small>{normalizeWhatsappPhone(account.member.telefono)
-                    ? "El mensaje incluirá los períodos e importe cobrados."
-                    : "El socio necesita un teléfono válido para WhatsApp."}</small>
-                </span>
-              </label>
+              <div className="whatsapp-options">
+                <label className="whatsapp-opt-in">
+                  <input type="checkbox" checked={prepareWhatsapp}
+                    disabled={savingPayment || savingPhone || !normalizeWhatsappPhone(account.member.telefono)}
+                    onChange={(event) => {
+                      setPrepareWhatsapp(event.target.checked);
+                      if (!event.target.checked) setUseWhatsappWeb(false);
+                    }} />
+                  <span><strong>Preparar mensaje para WhatsApp</strong>
+                    <small>{normalizeWhatsappPhone(account.member.telefono)
+                      ? "El mensaje incluirá los períodos e importe cobrados."
+                      : "El socio necesita un teléfono válido para WhatsApp."}</small>
+                  </span>
+                </label>
+                <label className="whatsapp-web-option">
+                  <input type="checkbox" checked={useWhatsappWeb}
+                    disabled={!prepareWhatsapp || savingPayment || savingPhone || !normalizeWhatsappPhone(account.member.telefono)}
+                    onChange={(event) => setUseWhatsappWeb(event.target.checked)} />
+                  <span>Abrir con WhatsApp Web (PC)
+                    <small>{!normalizeWhatsappPhone(account.member.telefono)
+                      ? "El socio necesita un teléfono válido para WhatsApp."
+                      : prepareWhatsapp
+                        ? "Requiere una sesión iniciada en WhatsApp Web."
+                        : "Marcá primero Preparar mensaje para WhatsApp."}</small>
+                  </span>
+                </label>
+              </div>
               <button type="submit" className="button button-primary"
                 disabled={savingPayment || savingPhone || !checkedPeriods.length || !account.bimonthlyAmount}>
                 {savingPayment ? "Registrando…" : "Registrar pago"}
@@ -621,8 +647,10 @@ export default function CollectionPage() {
             <button type="button" className="button button-outline" onClick={() => void copyWhatsappMessage()}>
               <Copy size={16} />Copiar mensaje
             </button>
-            <a className="button button-outline" href={whatsappUrl}>
-              <MessageCircle size={16} />Abrir WhatsApp con el mensaje
+            <a className="button button-outline" href={whatsappUrl}
+              target={whatsappDraft.useWeb ? "_blank" : undefined}
+              rel={whatsappDraft.useWeb ? "noopener noreferrer" : undefined}>
+              <MessageCircle size={16} />{whatsappDraft.useWeb ? "Abrir WhatsApp Web" : "Abrir WhatsApp con el mensaje"}
             </a>
           </div>
         </div>}
