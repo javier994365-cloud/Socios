@@ -42,7 +42,7 @@ Esta opción está disponible para Secretaría y Administración.
 
 1. Presioná **Nuevo socio**.
 2. Completá **N.º de socio** y **DNI**. Son los únicos datos obligatorios.
-3. Si los tenés, completá también los demás datos: legajo, acta, apellido, nombre, fecha de nacimiento, teléfono, domicilio y otros.
+3. Si los tenés, completá también los demás datos: legajo, acta, apellido, nombre, fecha de nacimiento, teléfono, domicilio y otros. El teléfono empieza con **3446-**; completá el número restante o reemplazá esa característica si corresponde.
 4. Si querés descargar la ficha al crear el socio, marcá **Imprimir ficha al crear**.
 5. Revisá los datos y presioná **Crear socio**. El socio se guarda y el formulario queda abierto y limpio para cargar otro. Si marcaste la casilla, también se descarga el PDF en una hoja A4.
 6. Para volver a descargar una ficha ya creada, abrila y presioná **Ficha PDF**.

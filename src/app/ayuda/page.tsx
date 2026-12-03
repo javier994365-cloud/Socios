@@ -72,7 +72,7 @@ const faqSections = [
           <>
             <p>Secretaría y Administración pueden crear fichas. Cobradores también pueden editarlas, pero no crear nuevas.</p>
             <ol>
-              <li>Para crear una ficha, presioná <strong>Nuevo socio</strong> y completá el número de socio y el DNI, que son obligatorios. Marcá <strong>Imprimir ficha al crear</strong> si también querés descargar el PDF.</li>
+              <li>Para crear una ficha, presioná <strong>Nuevo socio</strong> y completá el número de socio y el DNI, que son obligatorios. El teléfono empieza con <strong>3446-</strong>; completá el resto o cambiá la característica si corresponde. Marcá <strong>Imprimir ficha al crear</strong> si también querés descargar el PDF.</li>
               <li>Después de crear el socio, el formulario queda abierto y limpio para cargar el siguiente. Para volver a descargar una ficha existente, abrila y presioná <strong>Ficha PDF</strong>.</li>
               <li>Para corregir una ficha, buscá a la persona y abrila.</li>
               <li>Completá o corregí los datos y presioná <strong>Guardar cambios</strong>.</li>

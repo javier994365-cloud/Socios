@@ -136,6 +136,7 @@ function newMemberForm(): MemberInput {
     sexo: "Femenino",
     tipoSocio: "Jubilado",
     localidad: "Urdinarrain",
+    telefono: "3446-",
   };
 }
 
@@ -349,10 +350,15 @@ function MemberDialog({ member, canEdit, onClose, onSaved, onCreated }: {
     }
     setBusy(true);
     try {
+      const newMemberData = {
+        ...form,
+        numeroSocio: Number(form.numeroSocio),
+        telefono: form.telefono?.trim() === "3446-" ? null : form.telefono,
+      };
       const response = await fetch(member ? `/api/members/${member.id}` : "/api/members", {
         method: member ? "PATCH" : "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify(member ? changedFields : { ...form, numeroSocio: Number(form.numeroSocio) }),
+        body: JSON.stringify(member ? changedFields : newMemberData),
       });
       const result = await response.json();
       if (!response.ok) {
