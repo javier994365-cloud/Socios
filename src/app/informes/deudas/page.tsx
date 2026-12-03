@@ -47,7 +47,8 @@ async function downloadDebtReport(report: DebtReport) {
   const columnWidths = [...fixedWidths, ...Array.from({ length: 6 }, () => periodWidth)];
   const headerY = 28;
   const headerHeight = 15;
-  const rowHeight = 7.5;
+  const rowHeight = 6;
+  const cellTextBaselineOffset = 4;
   const footerHeight = 12;
 
   function drawPageHeader() {
@@ -108,7 +109,7 @@ async function downloadDebtReport(report: DebtReport) {
       visibleValue = `${visibleValue}…`;
     }
     const textX = align === "center" ? x + width / 2 : x + 2;
-    document.text(visibleValue, textX, y + 5, { align });
+    document.text(visibleValue, textX, y + cellTextBaselineOffset, { align });
   }
 
   let y = drawPageHeader();
@@ -147,7 +148,7 @@ async function downloadDebtReport(report: DebtReport) {
       }
       document.setFont("helvetica", "bold");
       document.setFontSize(8);
-      document.text(isDue ? "_" : "P", x + width / 2, y + 5, { align: "center" });
+      document.text(isDue ? "_" : "P", x + width / 2, y + cellTextBaselineOffset, { align: "center" });
       x += width;
     });
     y += rowHeight;
