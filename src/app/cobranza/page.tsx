@@ -1,7 +1,8 @@
 "use client";
 
-import { useEffect, useMemo, useState } from "react";
+import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
+import { useSearchParams } from "next/navigation";
 import { ArrowLeft, CircleAlert, Copy, CreditCard, Download, MessageCircle, Pencil, Search } from "lucide-react";
 import { AccountIdentity } from "@/app/account-identity";
 import { paymentPeriods } from "@/lib/payments";
@@ -139,7 +140,9 @@ async function downloadReceipt(receipt: PaymentReceipt) {
   document.save(receiptFilename(receipt));
 }
 
-export default function CollectionPage() {
+function CollectionPageContent() {
+  const searchParams = useSearchParams();
+  const requestedMemberId = searchParams.get("memberId");
   const [members, setMembers] = useState<Member[]>([]);
   const [memberSearch, setMemberSearch] = useState("");
   const [selectedMemberId, setSelectedMemberId] = useState("");
@@ -186,6 +189,12 @@ export default function CollectionPage() {
     });
   }, [members, memberSearch]);
 
+  useEffect(() => {
+    if (requestedMemberId && members.some((member) => member.id === requestedMemberId)) {
+      setSelectedMemberId(requestedMemberId);
+    }
+  }, [members, requestedMemberId]);
+
   const selectedFee = feeRecords.find((fee) => fee.year === Number(feeYearText));
   const uniqueReceipts = useMemo(() => {
     const seen = new Set<string>();
@@ -207,6 +216,7 @@ export default function CollectionPage() {
         if (!session.authenticated || !["administrador", "cobrador", "secretaria"].includes(session.user?.role)) {
           throw new Error("Esta pantalla es exclusiva para Administración, Secretaría y Cobradores.");
         }
+
         if (active) {
           setAuthorized(true);
           setIsAdministrator(session.user.role === "administrador");
@@ -686,5 +696,13 @@ export default function CollectionPage() {
         </section>}
       </section>
     </main>
+  );
+}
+
+export default function CollectionPage() {
+  return (
+    <Suspense fallback={<main className="loading-screen"><span className="loading-dot" />Cargando cobranza</main>}>
+      <CollectionPageContent />
+    </Suspense>
   );
 }

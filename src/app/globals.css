@@ -112,6 +112,7 @@ tbody tr:last-child td { border-bottom: 0; }
 .status-inactive { background: var(--red-soft); color: var(--red); }
 .row-action, .icon-button { display: grid; width: 30px; height: 30px; place-items: center; border: 1px solid transparent; border-radius: 4px; background: transparent; color: #96a098; cursor: pointer; }
 .row-action:hover, .icon-button:hover { border-color: #e2e8e2; background: #f4f7f3; color: var(--green); }
+.collection-action { min-height: 30px; padding: 0 10px; text-decoration: none; }
 .table-footer { display: flex; align-items: center; justify-content: space-between; padding: 10px 2px; color: #929c94; font-size: 9px; }
 .pagination { display: flex; align-items: center; gap: 4px; }
 .pagination button, .pagination span { display: grid; width: 25px; height: 25px; place-items: center; border: 1px solid #e5e9e4; border-radius: 3px; background: #fff; color: #8e9991; font-size: 10px; }
@@ -508,9 +509,9 @@ tbody tr:last-child td { border-bottom: 0; }
   .member-table tbody tr { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; padding: 6px; border: 1px solid var(--line); border-radius: 4px; }
   .member-table tbody td { display: flex; min-width: 0; height: auto; flex-direction: column; align-items: flex-start; padding: 8px; border: 0; font-size: 12px; white-space: normal; overflow-wrap: anywhere; }
   .member-table tbody td::before { margin-bottom: 4px; color: #8d9790; content: attr(data-label); font-size: 9px; font-weight: 700; letter-spacing: .45px; text-transform: uppercase; }
-  .member-table tbody td:nth-child(2), .member-table tbody td:nth-child(5) { grid-column: 1 / -1; }
-  .member-table tbody td:nth-child(8) { grid-column: 1 / -1; align-items: flex-end; }
-  .member-table tbody td:nth-child(8)::before { display: none; }
+  .member-table tbody td:nth-child(2), .member-table tbody td.member-contact-cell { grid-column: 1 / -1; }
+  .member-table tbody td.member-row-action { grid-column: 1 / -1; align-items: flex-end; }
+  .member-table tbody td.member-row-action::before { display: none; }
   .member-table .member-contact-cell { min-width: 0; max-width: none; }
   .member-table .member-name { font-size: 14px; }
   .report-table-wrap { overflow: visible; border: 0; }

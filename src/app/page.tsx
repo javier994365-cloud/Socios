@@ -646,6 +646,7 @@ export default function Home() {
   const activeCount = members.filter((member) => !member.fechaBaja).length;
   const inactiveCount = members.length - activeCount;
   const isAdministrator = currentUser?.role === "administrador";
+  const isCashier = currentUser?.role === "cobrador";
   const canReviewRenditions = isAdministrator || currentUser?.role === "secretaria";
   const canCharge = isAdministrator || currentUser?.role === "cobrador" || currentUser?.role === "secretaria";
   const canImportMembers = isAdministrator;
@@ -794,11 +795,18 @@ export default function Home() {
             {loadError && <div className="error-banner"><CircleAlert size={17} />{loadError}<button onClick={loadMembers}>Reintentar</button></div>}
             <div className="table-wrap">
               <table className="member-table">
-                <thead><tr><th>N.º</th><th>APELLIDO Y NOMBRE</th><th>DNI</th><th>LOCALIDAD</th><th>TELÉFONO / DIRECCIÓN</th><th>FECHA DE ALTA</th><th>ESTADO</th><th><span className="visually-hidden">Acción</span></th></tr></thead>
+                <thead><tr><th>N.º</th><th>APELLIDO Y NOMBRE</th>{isCashier && <th>COBRAR</th>}<th>DNI</th><th>LOCALIDAD</th><th>TELÉFONO / DIRECCIÓN</th><th>FECHA DE ALTA</th><th>ESTADO</th><th><span className="visually-hidden">Acción</span></th></tr></thead>
                 <tbody>
                   {filtered.map((member) => <tr key={member.id} onClick={() => openEdit(member)} tabIndex={0} onKeyDown={(event) => event.key === "Enter" && openEdit(member)}>
                     <td className="member-number" data-label="N.º">{String(member.numeroSocio).padStart(3, "0")}</td>
                     <td data-label="Apellido y nombre"><div className="member-name">{displayName(member)}</div><div className="member-sub">{member.tipoSocio || "Tipo sin informar"}</div></td>
+                    {isCashier && <td data-label="Cobrar">
+                      <Link className="button button-primary collection-action"
+                        href={`/cobranza?memberId=${encodeURIComponent(member.id)}`}
+                        onClick={(event) => event.stopPropagation()}>
+                        Cobrar
+                      </Link>
+                    </td>}
                     <td className="member-dni" data-label="DNI">{member.dni}</td>
                     <td data-label="Localidad">{member.localidad || <span className="muted-value">Sin informar</span>}</td>
                     <td className="member-contact-cell" data-label="Teléfono / dirección">
@@ -807,7 +815,7 @@ export default function Home() {
                     </td>
                     <td data-label="Fecha de alta">{dateLabel(member.fechaAlta)}</td>
                     <td data-label="Estado"><span className={`status-pill ${member.fechaBaja ? "status-inactive" : "status-active"}`}><i />{member.fechaBaja ? "Baja" : "Activo"}</span></td>
-                    <td data-label="Acción"><button className="row-action" aria-label={`${canEditMembers ? "Editar" : "Consultar"} ${displayName(member)}`} onClick={(event) => { event.stopPropagation(); openEdit(member); }}><ArrowRight size={16} /></button></td>
+                    <td className="member-row-action" data-label="Acción"><button className="row-action" aria-label={`${canEditMembers ? "Editar" : "Consultar"} ${displayName(member)}`} onClick={(event) => { event.stopPropagation(); openEdit(member); }}><ArrowRight size={16} /></button></td>
                   </tr>)}
                 </tbody>
               </table>
