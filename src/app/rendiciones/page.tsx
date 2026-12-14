@@ -162,9 +162,16 @@ export default function RenditionsPage() {
   const [notice, setNotice] = useState("");
 
   const canReview = role === "administrador" || role === "secretaria";
+  const selectedPaymentSet = useMemo(() => new Set(selectedPayments), [selectedPayments]);
+  const selectedCount = useMemo(
+    () => availablePayments.filter((payment) => selectedPaymentSet.has(payment.id)).length,
+    [availablePayments, selectedPaymentSet],
+  );
+  const allPaymentsSelected = availablePayments.length > 0 && selectedCount === availablePayments.length;
+  const somePaymentsSelected = selectedCount > 0 && selectedCount < availablePayments.length;
   const selectedTotal = useMemo(() => availablePayments
-    .filter((payment) => selectedPayments.includes(payment.id))
-    .reduce((sum, payment) => sum + Number(payment.amount), 0), [availablePayments, selectedPayments]);
+    .filter((payment) => selectedPaymentSet.has(payment.id))
+    .reduce((sum, payment) => sum + Number(payment.amount), 0), [availablePayments, selectedPaymentSet]);
 
   async function loadData(showLoading = false) {
     if (showLoading) setLoading(true);
@@ -276,9 +283,14 @@ export default function RenditionsPage() {
   }
 
   function togglePayment(id: string, checked: boolean) {
-    setSelectedPayments((current) => checked
-      ? [...current, id]
-      : current.filter((paymentId) => paymentId !== id));
+    setSelectedPayments((current) => {
+      if (checked) return current.includes(id) ? current : [...current, id];
+      return current.filter((paymentId) => paymentId !== id);
+    });
+  }
+
+  function toggleAllPayments(checked: boolean) {
+    setSelectedPayments(checked ? availablePayments.map((payment) => payment.id) : []);
   }
 
   return (
@@ -320,17 +332,52 @@ export default function RenditionsPage() {
         </section>
 
         <section className="unreported-section">
-          <div className="renditions-section-heading"><div><h2>Pagos cobrados por tu cuenta</h2>
-            <p>Seleccioná los pagos que estás entregando. Cada pago puede incluirse en una sola rendición.</p>
-          </div></div>
+          <div className="renditions-section-heading">
+            <div>
+              <h2>Pagos cobrados por tu cuenta</h2>
+              <p>Seleccioná los pagos que estás entregando. Cada pago puede incluirse en una sola rendición.</p>
+            </div>
+            {availablePayments.length > 0 && (
+              <button
+                type="button"
+                className="button button-outline"
+                onClick={() => toggleAllPayments(!allPaymentsSelected)}
+              >
+                {allPaymentsSelected ? "Deseleccionar todos" : "Seleccionar todos los pagos"}
+              </button>
+            )}
+          </div>
           {availablePayments.length === 0 && <p className="collection-empty">No tenés pagos pendientes de rendir.</p>}
           {availablePayments.length > 0 && <>
             <form onSubmit={submitRendition}>
               <div className="rendition-payments-wrap">
                 <table className="rendition-payments-table">
-                  <thead><tr><th>Incluir</th><th>Socio</th><th>DNI</th><th>Año / período</th><th>Fecha cobro</th><th>Recibo</th><th>Importe</th></tr></thead>
+                  <thead>
+                    <tr>
+                      <th>
+                        <label className="rendition-select-all-label">
+                          <input
+                            type="checkbox"
+                            checked={allPaymentsSelected}
+                            ref={(element) => {
+                              if (element) element.indeterminate = somePaymentsSelected;
+                            }}
+                            onChange={(event) => toggleAllPayments(event.target.checked)}
+                            aria-label="Seleccionar todos los pagos"
+                          />
+                          <span>Incluir</span>
+                        </label>
+                      </th>
+                      <th>Socio</th>
+                      <th>DNI</th>
+                      <th>Año / período</th>
+                      <th>Fecha cobro</th>
+                      <th>Recibo</th>
+                      <th>Importe</th>
+                    </tr>
+                  </thead>
                   <tbody>{availablePayments.map((payment) => <tr key={payment.id}>
-                    <td><input type="checkbox" checked={selectedPayments.includes(payment.id)}
+                    <td><input type="checkbox" checked={selectedPaymentSet.has(payment.id)}
                       onChange={(event) => togglePayment(payment.id, event.target.checked)} aria-label={`Incluir pago de ${payment.apellido ?? ""} ${payment.nombre ?? ""}`} /></td>
                     <td>{String(payment.memberNumber).padStart(3, "0")} · {[payment.apellido, payment.nombre].filter(Boolean).join(", ") || "Sin nombre"}</td>
                     <td>{payment.dni}</td>
@@ -342,8 +389,8 @@ export default function RenditionsPage() {
                 </table>
               </div>
               <div className="rendition-submit-bar">
-                <span>{selectedPayments.length} pagos seleccionados · Total esperado <strong>{money(selectedTotal)}</strong></span>
-                <button className="button button-primary" type="submit" disabled={busy || !selectedPayments.length}>
+                <span>{selectedCount} {selectedCount === 1 ? "pago seleccionado" : "pagos seleccionados"} · Total esperado <strong>{money(selectedTotal)}</strong></span>
+                <button className="button button-primary" type="submit" disabled={busy || !selectedCount}>
                   {busy ? "Presentando…" : <><FileCheck2 size={16} />Presentar rendición</>}
                 </button>
               </div>
