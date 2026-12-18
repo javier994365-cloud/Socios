@@ -117,3 +117,19 @@ CREATE TABLE IF NOT EXISTS rendicion_pagos (
 );
 
 CREATE INDEX IF NOT EXISTS rendiciones_cobrador_estado_idx ON rendiciones (cobrador_id, estado);
+
+CREATE TABLE IF NOT EXISTS maintenance_uploads (
+  id UUID PRIMARY KEY,
+  created_by UUID NOT NULL REFERENCES usuarios(id),
+  file_name TEXT NOT NULL,
+  file_size BIGINT NOT NULL CHECK (file_size > 0),
+  chunk_count INTEGER NOT NULL CHECK (chunk_count > 0),
+  created_at TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+CREATE TABLE IF NOT EXISTS maintenance_upload_chunks (
+  upload_id UUID NOT NULL REFERENCES maintenance_uploads(id) ON DELETE CASCADE,
+  chunk_index INTEGER NOT NULL CHECK (chunk_index >= 0),
+  data BYTEA NOT NULL,
+  PRIMARY KEY (upload_id, chunk_index)
+);

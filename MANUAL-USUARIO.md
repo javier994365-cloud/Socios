@@ -110,7 +110,21 @@ Una fila con un número de socio o DNI que ya existe se omite; la importación n
 
 Cuando termines, presioná **Cerrar sesión** en la parte inferior del menú de la izquierda. Si compartís la computadora, es especialmente importante cerrar la sesión antes de retirarte.
 
-## 10. Administración de usuarios
+## 10. Mantenimiento y respaldo completo
+
+Esta opción está disponible únicamente para Administración.
+
+1. En el menú, presioná **Mantenimiento**.
+2. Para guardar una copia completa, presioná **Descargar ZIP**. El archivo contiene todas las estructuras: socios, usuarios, cuotas, recibos, pagos, períodos de recibos, rendiciones y relaciones entre rendiciones y pagos.
+3. Conservá el ZIP en un lugar seguro. Incluye datos personales y hashes de contraseñas; no lo compartas por correo ni por aplicaciones públicas.
+4. Para restaurar, presioná **Elegir archivo ZIP** y seleccioná el respaldo.
+5. Presioná **Analizar respaldo**. El sistema revisa el formato, las columnas, los datos, las relaciones y los registros que ya existen, sin modificar la base.
+6. Revisá el informe. Si hay errores bloqueantes, el botón de confirmación no estará disponible. Los registros existentes se muestran como **Ya existen** y se omitirán.
+7. Si el control está listo, presioná **Confirmar importación**. La operación usa una transacción: si ocurre un error, no se conserva ningún cambio parcial.
+
+La importación no reemplaza ni actualiza registros existentes. Solo inserta los registros nuevos y respeta automáticamente el orden de dependencias entre tablas.
+
+## 11. Administración de usuarios
 
 Esta sección está disponible únicamente para Administración. Si tu cuenta es de Secretaría o Consulta, no vas a ver esa opción.
 
@@ -125,11 +139,11 @@ Los roles disponibles son:
 - **Consulta:** puede ver y buscar en el padrón, pero no modificarlo ni exportarlo.
 - **Secretaría:** puede agregar y corregir fichas, exportar datos, consultar/imprimir el listado de activos, registrar pagos y presentar sus propias rendiciones; también puede revisar todas las rendiciones, confirmar recepciones y consultar informes de cobranza.
 - **Cobrador:** puede corregir fichas, registrar pagos y presentar sus propias rendiciones. No puede exportar datos, importar planillas ni administrar usuarios.
-- **Administrador:** tiene además acceso a la importación de planillas, a la administración de usuarios, a la configuración de los importes anuales y al control de todas las rendiciones e informes. También puede presentar los pagos cobrados por su cuenta.
+- **Administrador:** tiene además acceso a la importación de planillas, al mantenimiento y respaldo completo, a la administración de usuarios, a la configuración de los importes anuales y al control de todas las rendiciones e informes. También puede presentar los pagos cobrados por su cuenta.
 
 Al restablecer una contraseña, comunicá la clave temporal directamente a la persona correspondiente; no se envían correos. Las sesiones anteriores se invalidan. Si desactivás una cuenta, esa persona dejará de poder ingresar.
 
-## 11. Registrar cuotas y descargar un recibo
+## 12. Registrar cuotas y descargar un recibo
 
 Esta opción está disponible para Cobradores, Secretaría y Administración.
 
@@ -157,7 +171,7 @@ No cierres ni repitas la operación si aparece un error hasta comprobar el estad
 
 Debajo de los períodos aparece el historial del socio, con año, bimestre, fecha, importe y número de recibo. El total abonado suma los pagos registrados de todos los años. Desde el historial también se puede volver a descargar cada recibo.
 
-## 12. Presentar y confirmar una rendición
+## 13. Presentar y confirmar una rendición
 
 Cada pago queda asociado a la cuenta que lo registró. Los pagos anteriores a la puesta en marcha de este control también aparecen pendientes de rendir, para que Administración pueda revisarlos.
 
@@ -179,7 +193,7 @@ Podés presentar una parte de los pagos y rendir el resto más adelante. Un mism
 
 Las rendiciones confirmadas no vuelven a aparecer como pendientes. El historial conserva el total esperado, el importe efectivamente recibido y, si hubo diferencia, el motivo.
 
-## 13. Consultar informes anuales de cobranza
+## 14. Consultar informes anuales de cobranza
 
 Administración y Secretaría pueden abrir **Informes de cobranza** y elegir un año. El resumen por bimestre y por Cobrador muestra los importes cobrados, sin rendir, a confirmar y rendidos. **Rendido neto** descuenta o suma proporcionalmente las diferencias justificadas de cada rendición, según el importe esperado de los pagos por período y año. El detalle lista socio, período, fecha, importe, Cobrador, recibo y estado de la rendición; se puede ordenar por número de socio o por apellido y nombre.
 

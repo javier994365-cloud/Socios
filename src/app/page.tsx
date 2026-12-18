@@ -4,7 +4,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import Link from "next/link";
 import {
   ArrowDownToLine, ArrowLeft, ArrowRight, BadgePlus, Check, CircleAlert, CircleHelp, CreditCard,
-  FileSpreadsheet, Filter, KeyRound, LogOut, Menu, Plus, Printer, Search, ShieldCheck, UserRound, Users, X,
+  FileSpreadsheet, Filter, KeyRound, LogOut, Menu, Plus, Printer, Search, ShieldCheck, UserRound, Users, Wrench, X,
 } from "lucide-react";
 import { blankMember, type Member, type MemberInput, type UserRole } from "@/lib/types";
 
@@ -745,6 +745,7 @@ export default function Home() {
         {canCharge && <Link className="nav-item" href="/informes/deudas" onClick={() => setMobileNav(false)}><Printer size={17} />Socios con deuda</Link>}
         {canSeeReport && <Link className="nav-item" href="/reporte" onClick={() => setMobileNav(false)}><Printer size={17} />Listado de Socios Activos</Link>}
         {isAdministrator && <Link className="nav-item" href="/usuarios" onClick={() => setMobileNav(false)}><UserRound size={17} />Administrar usuarios</Link>}
+        {isAdministrator && <Link className="nav-item" href="/mantenimiento" onClick={() => setMobileNav(false)}><Wrench size={17} />Mantenimiento</Link>}
         <Link className="nav-item" href="/ayuda" onClick={() => setMobileNav(false)}><CircleHelp size={17} />Ayuda y preguntas frecuentes</Link>
         <div className="sidebar-bottom">
           <div className="privacy-note"><ShieldCheck size={17} /><span>Acceso privado<br />Datos protegidos</span></div>
