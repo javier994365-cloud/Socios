@@ -347,17 +347,17 @@ tbody tr:last-child td { border-bottom: 0; }
 .collection-message { display: flex; align-items: center; gap: 8px; margin: 12px 0; padding: 11px; border-radius: 4px; font-size: 12px; }
 .collection-error { border: 1px solid #efd6d2; background: #fff8f6; color: #9a4f45; }
 .collection-notice { border: 1px solid #d5e8d9; background: #f4faf4; color: #397454; }
-.fee-settings { margin: 20px 0 24px; padding: 18px; border: 1px solid #e3e9e2; border-radius: 5px; background: #fbfcfa; }
+.fee-settings { margin: 20px 0 24px; padding: 18px; border: 1px solid #bfd0c4; border-radius: 5px; background: #edf3ef; }
 .fee-settings h2, .history-heading h2 { margin: 0; color: #39483e; font-size: 15px; font-weight: 600; }
 .fee-settings > div > p, .history-heading p { margin: 5px 0 0; color: #849087; font-size: 12px; line-height: 1.5; }
 .fee-form { display: grid; grid-template-columns: minmax(100px, .7fr) minmax(160px, 1fr) auto; align-items: end; gap: 12px; margin-top: 15px; }
 .fee-locked-note { margin: 11px 0 0; color: #8a7353; font-size: 11px; }
-.collection-selector { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 13px; align-items: end; padding: 18px; border: 1px solid var(--line); border-radius: 5px; background: #fff; }
-.collection-search-input { display: flex; height: 39px; align-items: center; gap: 8px; padding: 0 10px; border: 2px solid #9ba89e; border-radius: 3px; background: #fff; color: #8c978f; color-scheme: light; }
+.collection-selector { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 13px; align-items: end; padding: 18px; border: 1px solid #b8cac0; border-radius: 5px; background: #edf3ef; }
+.collection-search-input { display: flex; height: 39px; align-items: center; gap: 8px; padding: 0 10px; border: 2px solid #718f7d; border-radius: 3px; background: #fff; color: #67776d; color-scheme: light; }
 .collection-search-input:focus-within { border-color: #477258; box-shadow: 0 0 0 2px #dce8df; }
 .collection-search-input input { width: 100%; min-width: 0; height: 100%; border: 0; outline: 0; background: #fff; color: var(--ink); color-scheme: light; }
-.collection-member-select select { height: 39px; padding: 0 9px; border: 1px solid #e0e6df; border-radius: 3px; background: white; color: #37463d; }
-.collection-member-summary { display: flex; grid-column: 1 / -1; flex-direction: column; gap: 4px; padding: 12px; border-radius: 4px; background: #f5f8f4; color: #718076; font-size: 16px; }
+.collection-member-select select { height: 39px; padding: 0 9px; border: 2px solid #718f7d; border-radius: 3px; background: white; color: #37463d; }
+.collection-member-summary { display: flex; grid-column: 1 / -1; flex-direction: column; gap: 4px; padding: 12px; border: 1px solid #b4cbbb; border-radius: 4px; background: #ddebe1; color: #52685a; font-size: 16px; }
 .collection-member-summary strong { color: #34453a; font-size: 18px; }
 .collection-member-edit { align-self: flex-start; margin-top: 6px; }
 .collection-phone-editor { display: grid; max-width: 620px; grid-template-columns: minmax(0, 1fr) auto; align-items: end; gap: 8px; margin-top: 5px; }
@@ -378,17 +378,18 @@ tbody tr:last-child td { border-bottom: 0; }
 .account-fee span { color: #87918a; font-size: 11px; }
 .account-fee strong { color: var(--green); font-size: 17px; }
 .period-list { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
-.period-card { display: flex; min-height: 72px; align-items: center; gap: 11px; padding: 11px 13px; border: 1px solid #e2e8e1; border-radius: 4px; background: #fff; cursor: pointer; }
+.period-card { display: flex; min-height: 72px; align-items: center; gap: 11px; padding: 11px 13px; border: 1px solid #9eb3a6; border-radius: 4px; background: #fff; box-shadow: 0 1px 2px rgba(32, 59, 49, .08); cursor: pointer; }
+.period-card:hover { border-color: #5d806c; background: #f6faf7; }
 .period-card input { width: 17px; height: 17px; accent-color: var(--green); }
 .period-card input:disabled { cursor: not-allowed; }
-.period-card.pagado { border-color: #d7e8d9; background: #f7fbf6; cursor: default; }
+.period-card.pagado { border-color: #89b196; background: #e5f1e8; cursor: default; }
 .period-card-main { display: flex; flex: 1; flex-direction: column; gap: 5px; }
 .period-card-main strong { color: #3c4b42; font-size: 13px; }
 .period-card-main > span { color: #8b958d; font-size: 11px; }
 .period-card.pagado .period-card-main > span { color: #397454; font-weight: 600; }
 .period-card-detail { display: flex; flex-direction: column; align-items: flex-end; gap: 4px; color: #506258; font-size: 12px; font-weight: 600; }
 .period-card-detail small { color: #87918a; font-size: 10px; font-weight: 400; }
-.payment-actions { display: flex; align-items: end; justify-content: space-between; gap: 15px; margin-top: 15px; padding: 14px; border: 1px solid #e7ebe5; border-radius: 4px; background: #fbfcfa; }
+.payment-actions { display: flex; align-items: end; justify-content: space-between; gap: 15px; margin-top: 15px; padding: 14px; border: 1px solid #b8cac0; border-radius: 4px; background: #edf3ef; }
 .payment-actions .field { width: 170px; }
 .payment-actions p { margin: 0 auto 8px 0; color: #647168; font-size: 12px; }
 .whatsapp-options { display: flex; min-width: 0; max-width: 250px; flex: 0 1 250px; flex-direction: column; gap: 9px; }
@@ -959,6 +960,40 @@ html[data-theme="dark"] :is(
 html[data-theme="dark"] .gate-screen,
 html[data-theme="dark"] .setup-screen {
   background: radial-gradient(ellipse at 82% 18%, rgba(210, 173, 114, .09), transparent 34%), radial-gradient(ellipse at 11% 93%, rgba(120, 185, 149, .08), transparent 36%), var(--paper);
+}
+
+html[data-theme="dark"] .collection-selector,
+html[data-theme="dark"] .payment-actions {
+  border-color: #4c6659;
+  background: #22332b;
+}
+
+html[data-theme="dark"] .collection-member-summary {
+  border-color: #537564;
+  background: #294136;
+  color: #bacbc1;
+}
+
+html[data-theme="dark"] .period-card {
+  border-color: #587565;
+  background: #17231d;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, .24);
+}
+
+html[data-theme="dark"] .period-card:hover {
+  border-color: #78b995;
+  background: #203229;
+}
+
+html[data-theme="dark"] .period-card.pagado {
+  border-color: #4f8465;
+  background: #20382c;
+}
+
+html[data-theme="dark"] .collection-search-input,
+html[data-theme="dark"] .collection-member-select select,
+html[data-theme="dark"] .collection-phone-editor .field input {
+  border-color: #6f9782;
 }
 
 html[data-theme="dark"] .report-print-button {
