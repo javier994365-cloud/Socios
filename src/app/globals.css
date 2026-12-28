@@ -51,6 +51,8 @@ button:focus-visible, input:focus-visible, select:focus-visible { outline: 3px s
 .topbar-user-info small { color: #87918a; font-size: 10px; }
 .topbar-password-button { display: inline-flex; min-height: 32px; align-items: center; gap: 6px; padding: 0 9px; border: 1px solid #dbe1db; border-radius: 4px; background: white; color: #45554c; cursor: pointer; font-size: 10px; }
 .topbar-password-button:hover { border-color: #aebfb2; background: #f9fbf8; }
+.theme-toggle { display: grid; width: 34px; height: 34px; flex: 0 0 34px; place-items: center; border: 1px solid #dbe1db; border-radius: 4px; background: #fff; color: #45554c; cursor: pointer; }
+.theme-toggle:hover { border-color: #aebfb2; background: #f9fbf8; color: var(--green); }
 .user-avatar { display: grid; width: 27px; height: 27px; place-items: center; border: 1px solid #dfe5df; border-radius: 50%; background: #f2f5f0; color: var(--green); }
 .content-area { max-width: 1440px; margin: 0 auto; padding: 40px 42px 25px; }
 .page-heading { display: flex; align-items: flex-end; justify-content: space-between; gap: 20px; }
@@ -707,4 +709,302 @@ tbody tr:last-child td { border-bottom: 0; }
   .debt-report-table th, .debt-report-table td { font-size: 9pt; white-space: normal; }
   .debt-report-table th, .debt-report-table td { height: auto; padding: 3px 4px; line-height: 1.1; }
   .debt-report-table th { background: #ffe680 !important; color: #212121 !important; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+
+html[data-theme="dark"] {
+  --paper: #101914;
+  --surface: #17231d;
+  --surface-alt: #1d2c25;
+  --surface-hover: #24382f;
+  --ink: #e7eee9;
+  --muted: #9daaa2;
+  --line: #35483f;
+  --green: #78b995;
+  --green-dark: #91cca8;
+  --green-soft: #233e32;
+  --gold: #d2ad72;
+  --red: #ef9189;
+  --red-soft: #472e2c;
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] body,
+html[data-theme="dark"] .app-shell,
+html[data-theme="dark"] .workspace,
+html[data-theme="dark"] .report-page,
+html[data-theme="dark"] .users-page,
+html[data-theme="dark"] .maintenance-page,
+html[data-theme="dark"] .collection-page,
+html[data-theme="dark"] .renditions-page,
+html[data-theme="dark"] .collection-report-page,
+html[data-theme="dark"] .help-page {
+  background: var(--paper);
+  color: var(--ink);
+}
+
+html[data-theme="dark"] :is(
+  .modal,
+  .report-content,
+  .users-content,
+  .maintenance-content,
+  .collection-content,
+  .renditions-content,
+  .collection-report-content,
+  .help-content,
+  .table-wrap,
+  .report-table-wrap,
+  .history-table-wrap,
+  .maintenance-table-wrap,
+  .rendition-summary-table-wrap,
+  .rendition-payments-wrap,
+  .rendition-list-wrap,
+  .rendition-detail-wrap,
+  .collection-report-table-wrap,
+  .collection-report-stats,
+  .field input,
+  .field select,
+  .login-form input,
+  .rendition-confirm-form textarea,
+  .theme-toggle,
+  .topbar-password-button,
+  .account-change-link,
+  .report-back,
+  .button-outline,
+  .button-quiet,
+  .history-download,
+  .search-box,
+  .search-box input,
+  .collection-search-input,
+  .collection-search-input input,
+  .collection-member-select select,
+  .whatsapp-draft-text
+) {
+  background: var(--surface);
+  color: var(--ink);
+}
+
+html[data-theme="dark"] :is(
+  .table-toolbar,
+  .user-create-form,
+  .maintenance-card,
+  .fee-settings,
+  .collection-member-summary,
+  .period-card,
+  .payment-actions,
+  .whatsapp-message-actions,
+  .rendition-submit-bar,
+  .rendition-detail-panel,
+  .help-category-nav a,
+  .help-question[open] summary,
+  .help-screenshot,
+  .setup-list,
+  .drop-zone,
+  .preview-summary ul,
+  .maintenance-confirm
+) {
+  background: var(--surface-alt);
+  color: var(--ink);
+}
+
+html[data-theme="dark"] :is(
+  .topbar,
+  .member-modal > form,
+  .member-modal .modal-actions,
+  .modal,
+  .report-content,
+  .users-content,
+  .maintenance-content,
+  .collection-content,
+  .renditions-content,
+  .collection-report-content,
+  .help-content
+) {
+  border-color: var(--line);
+}
+
+html[data-theme="dark"] .topbar {
+  background: rgba(23, 35, 29, .94);
+}
+
+html[data-theme="dark"] :is(
+  .breadcrumb strong,
+  .topbar-user-info strong,
+  .account-identity-user strong,
+  .member-name,
+  .user-card-heading strong,
+  .maintenance-table-wrap td strong,
+  .period-card-main strong,
+  .collection-member-summary strong,
+  .fee-settings h2,
+  .history-heading h2,
+  .renditions-section-heading h2,
+  .rendition-detail-panel h2,
+  .help-category h2,
+  .help-question summary,
+  .password-change-identity strong
+) {
+  color: var(--ink);
+}
+
+html[data-theme="dark"] :is(
+  .breadcrumb,
+  .breadcrumb-separator,
+  .topbar-user,
+  .topbar-user-info small,
+  .account-identity-user small,
+  .directory-heading p,
+  .stat-label,
+  .stat-value span,
+  .stat-aside,
+  .table-footer,
+  .page-footer,
+  .member-sub,
+  .member-contact-address,
+  .muted-value,
+  .field,
+  .field span,
+  .required-note,
+  .modal-intro,
+  .gate-copy,
+  .setup-copy,
+  .password-change-identity,
+  .gate-foot,
+  .users-heading > p:last-child,
+  .users-hint,
+  .users-list-heading p,
+  .users-empty,
+  .maintenance-heading > p:last-child,
+  .maintenance-card p,
+  .maintenance-report-heading p:last-child,
+  .collection-heading > p:last-child,
+  .collection-empty,
+  .account-fee span,
+  .period-card-main > span,
+  .period-card-detail small,
+  .whatsapp-opt-in small,
+  .whatsapp-web-option small,
+  .whatsapp-message-actions p,
+  .history-footnote,
+  .renditions-heading > p:last-child,
+  .collection-report-heading > p:last-child,
+  .renditions-section-heading p,
+  .rendition-detail-total,
+  .help-heading > p:last-child,
+  .help-screenshot figcaption,
+  .collection-report-note
+) {
+  color: var(--muted);
+}
+
+html[data-theme="dark"] :is(
+  thead,
+  .filter-tabs button.filter-active,
+  .empty-icon,
+  .user-create-form,
+  .maintenance-card-icon,
+  .collection-report-table tfoot td
+) {
+  background: var(--surface-alt);
+}
+
+html[data-theme="dark"] :is(
+  th,
+  td,
+  .form-section-title,
+  .modal-actions,
+  .user-reset-form,
+  .account-section,
+  .history-section,
+  .collector-summary-section,
+  .unreported-section,
+  .rendition-list-section,
+  .rendition-detail-panel,
+  .collection-report-section,
+  .help-category-nav,
+  .help-question[open] summary,
+  .page-footer,
+  .maintenance-report,
+  .rendition-confirm-form
+) {
+  border-color: var(--line);
+}
+
+html[data-theme="dark"] :is(
+  .button-outline,
+  .button-quiet,
+  .topbar-password-button,
+  .account-change-link,
+  .report-back,
+  .history-download,
+  .theme-toggle
+) {
+  border-color: var(--line);
+}
+
+html[data-theme="dark"] :is(
+  .button-outline:hover,
+  .button-quiet:hover,
+  .topbar-password-button:hover,
+  .account-change-link:hover,
+  .report-back:hover,
+  .history-download:hover,
+  .theme-toggle:hover,
+  .row-action:hover,
+  .icon-button:hover,
+  tbody tr:hover
+) {
+  background: var(--surface-hover);
+}
+
+html[data-theme="dark"] .gate-screen,
+html[data-theme="dark"] .setup-screen {
+  background: radial-gradient(ellipse at 82% 18%, rgba(210, 173, 114, .09), transparent 34%), radial-gradient(ellipse at 11% 93%, rgba(120, 185, 149, .08), transparent 36%), var(--paper);
+}
+
+html[data-theme="dark"] .report-print-button {
+  background: var(--green);
+  color: #fff;
+}
+
+html[data-theme="dark"] .report-print-button:hover:not(:disabled) {
+  background: var(--green-dark);
+}
+
+html[data-theme="dark"] .search-box,
+html[data-theme="dark"] .search-box input,
+html[data-theme="dark"] .collection-search-input,
+html[data-theme="dark"] .collection-search-input input,
+html[data-theme="dark"] .field input,
+html[data-theme="dark"] .field select,
+html[data-theme="dark"] .login-form input,
+html[data-theme="dark"] .rendition-confirm-form textarea {
+  color-scheme: dark;
+}
+
+html[data-theme="dark"] .debt-report-table th {
+  background: #8f742f;
+  color: #fff2c4;
+}
+
+@media print {
+  html[data-theme="dark"] body,
+  html[data-theme="dark"] .report-page,
+  html[data-theme="dark"] .renditions-page,
+  html[data-theme="dark"] .collection-report-page,
+  html[data-theme="dark"] .report-content,
+  html[data-theme="dark"] .renditions-content,
+  html[data-theme="dark"] .collection-report-content {
+    background: #fff;
+    color: #111;
+  }
+
+  html[data-theme="dark"] .report-table th,
+  html[data-theme="dark"] .rendition-summary-table th,
+  html[data-theme="dark"] .rendition-payments-table th,
+  html[data-theme="dark"] .rendition-list-table th,
+  html[data-theme="dark"] .rendition-detail-table th,
+  html[data-theme="dark"] .collection-report-table th {
+    background: #eee;
+    color: #111;
+  }
 }

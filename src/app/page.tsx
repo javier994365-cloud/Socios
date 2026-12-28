@@ -7,6 +7,7 @@ import {
   FileSpreadsheet, Filter, KeyRound, LogOut, Menu, Plus, Printer, Search, ShieldCheck, UserRound, Users, Wrench, X,
 } from "lucide-react";
 import { blankMember, type Member, type MemberInput, type UserRole } from "@/lib/types";
+import { ThemeToggle } from "@/app/theme-toggle";
 
 type SessionState = "loading" | "setup" | "login" | "ready" | "error";
 type Dialog = "member" | "import" | null;
@@ -758,6 +759,7 @@ export default function Home() {
           <button className="icon-button mobile-menu" onClick={() => setMobileNav((value) => !value)} aria-label="Abrir menú"><Menu size={20} /></button>
           <div className="breadcrumb"><span>Gestión</span><span className="breadcrumb-separator">/</span><strong>Socios</strong></div>
           <div className="topbar-user">
+            <ThemeToggle />
             <span className="user-avatar"><UserRound size={16} /></span>
             <span className="topbar-user-info"><strong>{currentUser?.username}</strong><small>{currentUser ? roleLabel(currentUser.role) : ""}</small></span>
             <button type="button" className="topbar-password-button" aria-label="Cambiar clave"
