@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import { SiteShell } from "@/app/site-shell";
 import "./globals.css";
 
 export const metadata: Metadata = {
@@ -12,11 +13,11 @@ export default function RootLayout({ children }: Readonly<{ children: React.Reac
       <head>
         <script
           dangerouslySetInnerHTML={{
-            __html: `(function(){try{var t=localStorage.getItem("socios-theme");if(t==="dark"||t==="light"){document.documentElement.setAttribute("data-theme",t)}else{document.documentElement.setAttribute("data-theme",window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}}catch(e){}})()`,
+            __html: `(function(){try{var t=localStorage.getItem("socios-theme");if(t==="dark"||t==="light"||t==="contrast"||t==="warm"){document.documentElement.setAttribute("data-theme",t)}else{document.documentElement.setAttribute("data-theme",window.matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light")}}catch(e){}})()`,
           }}
         />
       </head>
-      <body>{children}</body>
+      <body><SiteShell>{children}</SiteShell></body>
     </html>
   );
 }

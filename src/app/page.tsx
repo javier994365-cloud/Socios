@@ -7,7 +7,7 @@ import {
   FileSpreadsheet, Filter, KeyRound, LogOut, Menu, Plus, Printer, Search, ShieldCheck, UserRound, Users, Wrench, X,
 } from "lucide-react";
 import { blankMember, type Member, type MemberInput, type UserRole } from "@/lib/types";
-import { ThemeToggle } from "@/app/theme-toggle";
+import { ThemeSelector } from "@/app/theme-selector";
 
 type SessionState = "loading" | "setup" | "login" | "ready" | "error";
 type Dialog = "member" | "import" | null;
@@ -735,6 +735,7 @@ export default function Home() {
 
   return (
     <main className="app-shell">
+      {mobileNav && <button type="button" className="sidebar-backdrop" aria-label="Cerrar menú" onClick={() => setMobileNav(false)} />}
       <aside className={`sidebar ${mobileNav ? "sidebar-open" : ""}`}>
         <div className="brand-lockup"><div className="brand-icon"><Users size={20} /></div><div><strong>Centro de Jubilados</strong><span>Administración</span></div></div>
         <div className="side-label">GESTIÓN</div>
@@ -749,6 +750,9 @@ export default function Home() {
         {isAdministrator && <Link className="nav-item" href="/mantenimiento" onClick={() => setMobileNav(false)}><Wrench size={17} />Mantenimiento</Link>}
         <Link className="nav-item" href="/ayuda" onClick={() => setMobileNav(false)}><CircleHelp size={17} />Ayuda y preguntas frecuentes</Link>
         <div className="sidebar-bottom">
+          <div className="sidebar-appearance">
+            <ThemeSelector location="sidebar" />
+          </div>
           <div className="privacy-note"><ShieldCheck size={17} /><span>Acceso privado<br />Datos protegidos</span></div>
           <button className="nav-item logout-item" onClick={logout}><LogOut size={17} />Cerrar sesión</button>
         </div>
@@ -756,10 +760,12 @@ export default function Home() {
 
       <div className="workspace">
         <header className="topbar">
-          <button className="icon-button mobile-menu" onClick={() => setMobileNav((value) => !value)} aria-label="Abrir menú"><Menu size={20} /></button>
+          <button className="icon-button mobile-menu" onClick={() => setMobileNav((value) => !value)}
+            aria-label={mobileNav ? "Cerrar menú" : "Abrir menú"} aria-expanded={mobileNav}>
+            {mobileNav ? <X size={20} /> : <Menu size={20} />}
+          </button>
           <div className="breadcrumb"><span>Gestión</span><span className="breadcrumb-separator">/</span><strong>Socios</strong></div>
           <div className="topbar-user">
-            <ThemeToggle />
             <span className="user-avatar"><UserRound size={16} /></span>
             <span className="topbar-user-info"><strong>{currentUser?.username}</strong><small>{currentUser ? roleLabel(currentUser.role) : ""}</small></span>
             <button type="button" className="topbar-password-button" aria-label="Cambiar clave"

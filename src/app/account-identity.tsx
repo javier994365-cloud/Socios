@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { KeyRound, UserRound } from "lucide-react";
 import type { UserRole } from "@/lib/types";
-import { ThemeToggle } from "@/app/theme-toggle";
 
 type AccountUser = {
   username: string;
@@ -37,13 +36,8 @@ export function AccountIdentity() {
     return () => { active = false; };
   }, []);
 
-  if (error) return (
-    <div className="account-identity-controls">
-      <span className="account-identity-error">No se pudo cargar el usuario</span>
-      <ThemeToggle />
-    </div>
-  );
-  if (!user) return <ThemeToggle />;
+  if (error) return <span className="account-identity-error">No se pudo cargar el usuario</span>;
+  if (!user) return null;
 
   return (
     <div className="account-identity-controls">
@@ -55,7 +49,6 @@ export function AccountIdentity() {
       <Link href="/?changePassword=1" className="account-change-link">
         <KeyRound size={15} />Cambiar clave
       </Link>
-      <ThemeToggle />
     </div>
   );
 }
