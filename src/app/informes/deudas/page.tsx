@@ -42,49 +42,49 @@ async function downloadDebtReport(report: DebtReport) {
   const pageHeight = document.internal.pageSize.getHeight();
   const margin = 10;
   const tableWidth = pageWidth - margin * 2;
-  const fixedWidths = [24, 63, 37];
+  const fixedWidths = [28, 70, 42];
   const periodWidth = (tableWidth - fixedWidths.reduce((sum, width) => sum + width, 0)) / 6;
   const columnWidths = [...fixedWidths, ...Array.from({ length: 6 }, () => periodWidth)];
-  const headerY = 28;
+  const headerY = 31;
   const headerHeight = 15;
-  const rowHeight = 6;
-  const cellTextBaselineOffset = 4;
+  const rowHeight = 8;
+  const cellTextBaselineOffset = 5;
   const footerHeight = 12;
 
   function drawPageHeader() {
-    document.setFillColor(255, 230, 128);
-    document.rect(margin, 6, tableWidth, 12, "F");
-    document.setTextColor(33, 54, 43);
+    document.setFillColor(40, 93, 70);
+    document.roundedRect(margin, 5, tableWidth, 21, 2, 2, "F");
+    document.setTextColor(255, 255, 255);
     document.setFont("helvetica", "bold");
     document.setFontSize(15);
-    document.text("INFORME DE CUOTAS PENDIENTES", margin + 3, 14);
-    document.setTextColor(105, 119, 108);
+    document.text("INFORME DE CUOTAS PENDIENTES", margin + 4, 14);
+    document.setTextColor(240, 217, 159);
     document.setFont("helvetica", "normal");
     document.setFontSize(9);
     const unpaidPeriodCount = report.debtors.reduce((total, debtor) => total + debtor.unpaidPeriods.length, 0);
     document.text(
       `Socios activos · Año ${report.year} · ${report.debtors.length} socios · ${unpaidPeriodCount} cuotas pendientes`,
-      margin,
+      margin + 4,
       21,
     );
 
-    document.setDrawColor(200, 210, 202);
+    document.setDrawColor(154, 167, 157);
     document.setFont("helvetica", "bold");
     document.setFontSize(7.5);
     let x = margin;
     const fixedHeadings = ["N.º de socio", "Apellido y nombre", "Teléfono"];
     fixedHeadings.forEach((heading, index) => {
-      document.setFillColor(255, 230, 128);
+      document.setFillColor(230, 239, 232);
       document.rect(x, headerY, columnWidths[index], headerHeight, "FD");
-      document.setTextColor(33, 33, 33);
+      document.setTextColor(32, 59, 49);
       document.text(heading, x + 2, headerY + 9);
       x += columnWidths[index];
     });
     paymentPeriods.forEach(({ label }, index) => {
       const width = columnWidths[index + fixedHeadings.length];
-      document.setFillColor(255, 230, 128);
+      document.setFillColor(230, 239, 232);
       document.rect(x, headerY, width, headerHeight, "FD");
-      document.setTextColor(33, 33, 33);
+      document.setTextColor(32, 59, 49);
       const [firstMonth, secondMonth] = label.split(" - ");
       document.text(firstMonth, x + width / 2, headerY + 6, { align: "center" });
       document.text(secondMonth, x + width / 2, headerY + 11, { align: "center" });
@@ -94,10 +94,11 @@ async function downloadDebtReport(report: DebtReport) {
   }
 
   function drawCellText(value: string, x: number, y: number, width: number, align: "left" | "center") {
+    document.setTextColor(33, 54, 43);
     document.setFont("helvetica", "normal");
-    let fontSize = 8;
+    let fontSize = 9;
     document.setFontSize(fontSize);
-    while (fontSize > 6 && document.getTextWidth(value) > width - 4) {
+    while (fontSize > 7 && document.getTextWidth(value) > width - 4) {
       fontSize -= 0.5;
       document.setFontSize(fontSize);
     }
@@ -118,7 +119,7 @@ async function downloadDebtReport(report: DebtReport) {
     document.setFontSize(10);
     document.text(`No hay socios activos con cuotas pendientes en ${report.year}.`, margin, y + 9);
   }
-  for (const debtor of report.debtors) {
+  for (const [rowIndex, debtor] of report.debtors.entries()) {
     if (y + rowHeight > pageHeight - margin - footerHeight) {
       document.addPage();
       y = drawPageHeader();
@@ -129,18 +130,19 @@ async function downloadDebtReport(report: DebtReport) {
       debtor.telefono || "—",
     ];
     let x = margin;
-    document.setDrawColor(220, 228, 221);
+    document.setDrawColor(154, 167, 157);
     rowValues.forEach((value, index) => {
       const width = columnWidths[index];
-      document.rect(x, y, width, rowHeight);
-      document.setTextColor(33, 54, 43);
+      document.setFillColor(rowIndex % 2 === 0 ? 239 : 248, rowIndex % 2 === 0 ? 246 : 251, rowIndex % 2 === 0 ? 240 : 248);
+      document.rect(x, y, width, rowHeight, "FD");
       drawCellText(value, x, y, width, "left");
       x += width;
     });
     paymentPeriods.forEach(({ number }, index) => {
       const width = columnWidths[index + rowValues.length];
       const isDue = debtor.unpaidPeriods.includes(number);
-      document.rect(x, y, width, rowHeight);
+      document.setFillColor(rowIndex % 2 === 0 ? 239 : 248, rowIndex % 2 === 0 ? 246 : 251, rowIndex % 2 === 0 ? 240 : 248);
+      document.rect(x, y, width, rowHeight, "FD");
       if (isDue) {
         document.setTextColor(166, 75, 68);
       } else {
