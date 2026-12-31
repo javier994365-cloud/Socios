@@ -1038,7 +1038,27 @@ html[data-theme="warm"] .collection-search-result:focus-visible {
   .sidebar-backdrop { position: fixed; inset: 0; z-index: 19; display: block; border: 0; background: rgba(13, 24, 18, .52); }
   .mobile-menu { position: relative; z-index: 21; }
   .secondary-workspace { width: 100%; margin-left: 0; }
-  .secondary-menu-button { position: relative; z-index: 21; display: grid; width: 44px; height: 44px; flex: 0 0 44px !important; border: 2px solid var(--line); background: var(--surface); color: var(--ink); }
+  .secondary-menu-button { position: relative; z-index: 21; display: grid; width: 44px; height: 44px; flex: 0 0 44px !important; align-self: center; border: 2px solid var(--line); background: var(--surface); color: var(--ink); }
+  .collection-toolbar, .report-toolbar, .users-toolbar, .maintenance-toolbar,
+  .renditions-toolbar, .collection-report-toolbar, .help-toolbar {
+    align-items: center;
+    flex-wrap: wrap;
+  }
+  :is(.collection-toolbar, .report-toolbar, .users-toolbar, .maintenance-toolbar,
+    .renditions-toolbar, .collection-report-toolbar, .help-toolbar) .account-identity-controls {
+    order: 1;
+    width: auto;
+    min-width: 0;
+    flex: 1 1 0;
+    justify-content: flex-end;
+    gap: 7px;
+  }
+  .report-toolbar .report-print-button,
+  .collection-report-toolbar .report-print-button,
+  .renditions-toolbar > .report-back {
+    order: 2;
+    flex: 1 1 100%;
+  }
   .content-area { padding: 28px 17px 22px; }
   .page-heading h1, .collection-heading h1, .renditions-heading h1, .collection-report-heading h1, .help-heading h1 { font-size: 34px; }
   .page-subtitle,
