@@ -84,60 +84,166 @@ async function responseJson(response: Response) {
 
 async function downloadReceipt(receipt: PaymentReceipt) {
   const { jsPDF } = await import("jspdf");
-  const document = new jsPDF({ unit: "mm", format: "a4" });
-  const left = 18;
-  const right = 192;
+  const document = new jsPDF({ unit: "mm", format: "a4", orientation: "portrait" });
+  const pageWidth = 210;
+  const left = 14;
+  const cardWidth = 182;
+  const right = left + cardWidth;
 
-  document.setTextColor(33, 54, 43);
+  document.setFillColor(248, 249, 246);
+  document.rect(0, 0, pageWidth, 297, "F");
+  document.setFillColor(32, 59, 49);
+  document.rect(0, 0, pageWidth, 48, "F");
+  document.setFillColor(211, 177, 113);
+  document.rect(0, 0, pageWidth, 3, "F");
+
+  document.setFillColor(65, 111, 82);
+  document.circle(20, 20, 7, "F");
+  document.setTextColor(255, 255, 255);
   document.setFont("helvetica", "bold");
+  document.setFontSize(11);
+  document.text("CJ", 20, 23.5, { align: "center" });
   document.setFontSize(20);
-  document.text("RECIBO DE PAGO", left, 24);
+  document.text("RECIBO DE PAGO", 31, 19);
   document.setFont("helvetica", "normal");
   document.setFontSize(10);
-  document.text("Centro de Jubilados Provinciales de Urdinarrain", left, 32);
-  document.text(`Recibo N.º ${receipt.number}`, right, 24, { align: "right" });
-  document.text(`Fecha de pago: ${dateLabel(receipt.paymentDate)}`, right, 31, { align: "right" });
-  document.text(`Año: ${receipt.year}`, right, 38, { align: "right" });
+  document.setTextColor(220, 231, 223);
+  document.text("Centro de Jubilados Provinciales de Urdinarrain", 31, 28);
+  document.setFontSize(11);
+  document.setTextColor(255, 255, 255);
+  document.text(`Fecha de pago: ${dateLabel(receipt.paymentDate)}`, 31, 38);
 
-  document.setDrawColor(220, 228, 221);
-  document.line(left, 43, right, 43);
-  document.setFont("helvetica", "bold");
-  document.text("Datos del socio", left, 52);
-  document.setFont("helvetica", "normal");
-  document.text(`N.º de socio: ${String(receipt.member.memberNumber).padStart(3, "0")}`, left, 60);
-  document.text(`DNI: ${receipt.member.dni}`, left, 67);
-  document.text(`Apellido y nombre: ${receipt.member.name}`, left, 74);
-  document.text(`Teléfono: ${receipt.member.phone || "Sin informar"}`, left, 81);
-  document.text(`Importe por bimestre: ${money(receipt.bimonthlyAmount)}`, left, 88);
-  document.setFont("helvetica", "bold");
-  document.text(`Total recibido: ${money(receipt.totalReceived)}`, left, 95);
-
-  const columns = [left, 91, 126, 158, right];
-  const headings = ["Período", "Estado", "Importe", "Fecha de pago"];
-  document.setFillColor(241, 245, 240);
-  document.rect(left, 102, right - left, 10, "F");
+  document.setFillColor(247, 241, 226);
+  document.roundedRect(145, 10, 51, 29, 3, 3, "F");
+  document.setTextColor(111, 79, 34);
   document.setFont("helvetica", "bold");
   document.setFontSize(9);
-  headings.forEach((heading, index) => document.text(heading, columns[index] + 2, 108));
+  document.text(`RECIBO N.º ${receipt.number}`, 170.5, 19, { align: "center" });
+  document.setFontSize(14);
+  document.text(`AÑO ${receipt.year}`, 170.5, 31, { align: "center" });
+
+  const nameLines = document.splitTextToSize(receipt.member.name || "Sin nombre cargado", cardWidth - 14);
+  const phoneLines = document.splitTextToSize(receipt.member.phone || "Sin informar", cardWidth - 32);
+  const memberTop = 57;
+  const nameY = 108;
+  const phoneY = nameY + nameLines.length * 7 + 7;
+  const memberBottom = phoneY + phoneLines.length * 5 + 6;
+
+  document.setFillColor(255, 255, 255);
+  document.setDrawColor(174, 193, 179);
+  document.setLineWidth(0.5);
+  document.roundedRect(left, memberTop, cardWidth, memberBottom - memberTop, 3, 3, "FD");
+  document.setFillColor(38, 100, 79);
+  document.roundedRect(left, memberTop, cardWidth, 12, 3, 3, "F");
+  document.rect(left, memberTop + 8, cardWidth, 4, "F");
+  document.setTextColor(255, 255, 255);
+  document.setFont("helvetica", "bold");
+  document.setFontSize(11);
+  document.text("DATOS DEL SOCIO", left + 7, memberTop + 8);
+
+  const detailTop = memberTop + 17;
+  const detailWidth = (cardWidth - 21) / 2;
+  const detailCards = [
+    { x: left + 7, label: "N.º DE SOCIO", value: String(receipt.member.memberNumber).padStart(3, "0") },
+    { x: left + 14 + detailWidth, label: "DNI", value: receipt.member.dni },
+  ];
+  for (const card of detailCards) {
+    document.setFillColor(239, 245, 240);
+    document.roundedRect(card.x, detailTop, detailWidth, 22, 2, 2, "F");
+    document.setTextColor(88, 108, 94);
+    document.setFont("helvetica", "bold");
+    document.setFontSize(8);
+    document.text(card.label, card.x + 4, detailTop + 7);
+    document.setTextColor(33, 54, 43);
+    document.setFontSize(14);
+    document.text(card.value, card.x + 4, detailTop + 17);
+  }
+
+  document.setTextColor(88, 108, 94);
+  document.setFont("helvetica", "bold");
+  document.setFontSize(8);
+  document.text("APELLIDO Y NOMBRE", left + 7, 103);
+  document.setTextColor(33, 54, 43);
+  document.setFontSize(15);
+  document.setFont("helvetica", "bold");
+  document.text(nameLines, left + 7, nameY);
+  document.setTextColor(88, 108, 94);
+  document.setFont("helvetica", "bold");
+  document.setFontSize(8);
+  document.text("TELÉFONO", left + 7, phoneY);
+  document.setTextColor(52, 69, 58);
   document.setFont("helvetica", "normal");
+  document.setFontSize(11);
+  document.text(phoneLines, left + 31, phoneY);
+
+  const totalTop = memberBottom + 8;
+  document.setFillColor(38, 100, 79);
+  document.roundedRect(left, totalTop, cardWidth, 32, 3, 3, "F");
+  document.setTextColor(220, 231, 223);
+  document.setFont("helvetica", "bold");
   document.setFontSize(9);
+  document.text("TOTAL RECIBIDO", left + 8, totalTop + 10);
+  document.setTextColor(255, 255, 255);
+  document.setFontSize(23);
+  document.text(money(receipt.totalReceived), left + 8, totalTop + 25);
+  document.setTextColor(220, 231, 223);
+  document.setFontSize(9);
+  document.text("IMPORTE POR BIMESTRE", right - 8, totalTop + 10, { align: "right" });
+  document.setTextColor(255, 255, 255);
+  document.setFontSize(13);
+  document.text(money(receipt.bimonthlyAmount), right - 8, totalTop + 23, { align: "right" });
+
+  const detailHeadingY = totalTop + 46;
+  document.setTextColor(33, 54, 43);
+  document.setFont("helvetica", "bold");
+  document.setFontSize(13);
+  document.text("DETALLE DE CUOTAS", left, detailHeadingY);
+  document.setTextColor(88, 108, 94);
+  document.setFont("helvetica", "normal");
+  document.setFontSize(10);
+  document.text(`Períodos correspondientes al año ${receipt.year}`, right, detailHeadingY, { align: "right" });
+
+  const tableTop = detailHeadingY + 6;
+  const headerHeight = 12;
+  document.setFillColor(231, 240, 233);
+  document.roundedRect(left, tableTop, cardWidth, headerHeight, 2, 2, "F");
+  document.setTextColor(48, 73, 56);
+  document.setFont("helvetica", "bold");
+  document.setFontSize(9);
+  document.text("PERÍODO", left + 5, tableTop + 8);
+  document.text("ESTADO", left + 53, tableTop + 8);
+  document.text("IMPORTE", left + 91, tableTop + 8);
+  document.text("FECHA", right - 5, tableTop + 8, { align: "right" });
 
   receipt.periods.forEach((period, index) => {
-    const y = 112 + index * 11;
-    document.setDrawColor(232, 236, 232);
-    document.line(left, y + 1, right, y + 1);
-    document.text(period.label, columns[0] + 2, y + 7);
-    document.text(period.status === "pagado" ? "Pagado" : "Pendiente", columns[1] + 2, y + 7);
-    document.text(money(period.amount), columns[2] + 2, y + 7);
-    document.text(dateLabel(period.paymentDate), columns[3] + 2, y + 7);
+    const rowTop = tableTop + headerHeight + index * 12;
+    document.setFillColor(index % 2 === 0 ? 255 : 246, index % 2 === 0 ? 255 : 249, index % 2 === 0 ? 255 : 246);
+    document.roundedRect(left, rowTop + 1, cardWidth, 11, 1.5, 1.5, "F");
+    document.setTextColor(33, 54, 43);
+    document.setFont("helvetica", "normal");
+    document.setFontSize(10);
+    document.text(period.label, left + 5, rowTop + 8.5);
+    document.setTextColor(period.status === "pagado" ? 24 : 180, period.status === "pagado" ? 116 : 35, period.status === "pagado" ? 62 : 24);
+    document.setFont("helvetica", "bold");
+    document.text(period.status === "pagado" ? "Pagado" : "Pendiente", left + 53, rowTop + 8.5);
+    document.setTextColor(33, 54, 43);
+    document.setFont("helvetica", "bold");
+    document.text(money(period.amount), left + 91, rowTop + 8.5);
+    document.setFont("helvetica", "normal");
+    document.setFontSize(9);
+    document.text(dateLabel(period.paymentDate), right - 5, rowTop + 8.5, { align: "right" });
   });
 
-  document.setDrawColor(220, 228, 221);
-  document.line(left, 184, right, 184);
-  document.setTextColor(105, 119, 108);
-  document.setFontSize(8);
-  document.text("Comprobante interno del Centro de Jubilados.", left, 192);
-  document.text(`Recibo N.º ${receipt.number}`, left, 197);
+  const footerY = Math.min(287, tableTop + headerHeight + receipt.periods.length * 12 + 11);
+  document.setDrawColor(211, 177, 113);
+  document.setLineWidth(0.7);
+  document.line(left, footerY - 5, right, footerY - 5);
+  document.setTextColor(90, 106, 94);
+  document.setFont("helvetica", "normal");
+  document.setFontSize(9);
+  document.text("Comprobante interno del Centro de Jubilados.", left, footerY);
+  document.setFont("helvetica", "bold");
+  document.text(`Recibo N.º ${receipt.number}`, right, footerY, { align: "right" });
   document.save(receiptFilename(receipt));
 }
 
