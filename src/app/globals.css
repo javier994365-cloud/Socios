@@ -414,7 +414,9 @@ tbody tr:last-child td { border-bottom: 0; }
 .period-card-detail small { color: #516456; font-size: 13px; font-weight: 500; }
 .payment-actions { display: flex; align-items: end; justify-content: space-between; gap: 15px; margin-top: 15px; padding: 14px; border: 2px solid #b8cac0; border-radius: 4px; background: #edf3ef; }
 .payment-actions .field { width: 170px; }
-.payment-actions p { margin: 0 auto 8px 0; color: #647168; font-size: 12px; }
+.payment-total { display: flex; flex-direction: column; gap: 5px; margin: 0 auto 8px 0; color: #405247; font-size: 15px; font-weight: 600; line-height: 1.35; }
+.payment-total strong { color: var(--green); font-size: 21px; font-weight: 700; }
+.payment-total strong span { display: block; font-size: 26px; font-variant-numeric: tabular-nums; }
 .whatsapp-options { display: flex; min-width: 0; max-width: 250px; flex: 0 1 250px; flex-direction: column; gap: 9px; }
 .whatsapp-opt-in { display: flex; max-width: 230px; align-items: flex-start; gap: 8px; color: #506258; font-size: 11px; }
 .whatsapp-opt-in input { margin: 2px 0 0; accent-color: var(--green); }
@@ -651,7 +653,8 @@ tbody tr:last-child td { border-bottom: 0; }
   .fee-form .button { grid-column: 1 / -1; }
   .payment-actions { align-items: stretch; flex-direction: column; }
   .payment-actions .field { width: 100%; }
-  .payment-actions p { margin: 0; }
+  .payment-total { margin: 0; }
+  .payment-total strong span { font-size: 28px; }
   .payment-actions .button { width: 100%; }
   .whatsapp-options { width: 100%; max-width: none; flex-basis: auto; }
   .whatsapp-opt-in, .whatsapp-web-option { max-width: none; }

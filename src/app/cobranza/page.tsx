@@ -651,7 +651,10 @@ function CollectionPageContent() {
                 <span>Fecha del pago</span>
                 <input type="date" value={paymentDate} onChange={(event) => setPaymentDate(event.target.value)} required />
               </label>
-              <p>{pendingSelectedPeriods.length} {pendingSelectedPeriods.length === 1 ? "período seleccionado" : "períodos seleccionados"} · Total {money(pendingSelectedPeriods.length * Number(account.bimonthlyAmount ?? 0))}</p>
+              <p className="payment-total">
+                <span>{pendingSelectedPeriods.length} {pendingSelectedPeriods.length === 1 ? "período seleccionado" : "períodos seleccionados"}</span>
+                <strong>Total <span>{money(pendingSelectedPeriods.length * Number(account.bimonthlyAmount ?? 0))}</span></strong>
+              </p>
               <div className="whatsapp-options">
                 <label className="whatsapp-opt-in">
                   <input type="checkbox" checked={prepareWhatsapp}
