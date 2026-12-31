@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
@@ -10,6 +10,26 @@ import type { UserRole } from "@/lib/types";
 import { ThemeSelector } from "@/app/theme-selector";
 
 type ShellUser = { role: UserRole };
+type SidebarMenuContextValue = { mobileNav: boolean; toggleMobileNav: () => void };
+
+const SidebarMenuContext = createContext<SidebarMenuContextValue | null>(null);
+
+export function SidebarMenuButton() {
+  const menu = useContext(SidebarMenuContext);
+  if (!menu) throw new Error("SidebarMenuButton must be rendered inside SiteShell.");
+
+  return (
+    <button
+      type="button"
+      className="icon-button secondary-menu-button"
+      aria-label={menu.mobileNav ? "Cerrar menú" : "Abrir menú"}
+      aria-expanded={menu.mobileNav}
+      onClick={menu.toggleMobileNav}
+    >
+      {menu.mobileNav ? <X size={20} /> : <Menu size={20} />}
+    </button>
+  );
+}
 
 export function SiteShell({ children }: Readonly<{ children: React.ReactNode }>) {
   const pathname = usePathname();
@@ -60,6 +80,10 @@ export function SiteShell({ children }: Readonly<{ children: React.ReactNode }>)
   }
 
   return (
+    <SidebarMenuContext.Provider value={{
+      mobileNav,
+      toggleMobileNav: () => setMobileNav((open) => !open),
+    }}>
     <div className="app-shell secondary-app-shell">
       {mobileNav && (
         <button
@@ -114,17 +138,9 @@ export function SiteShell({ children }: Readonly<{ children: React.ReactNode }>)
         </div>
       </aside>
       <div className="workspace secondary-workspace">
-        <button
-          type="button"
-          className="icon-button secondary-mobile-menu"
-          aria-label={mobileNav ? "Cerrar menú" : "Abrir menú"}
-          aria-expanded={mobileNav}
-          onClick={() => setMobileNav((open) => !open)}
-        >
-          {mobileNav ? <X size={20} /> : <Menu size={20} />}
-        </button>
         {children}
       </div>
     </div>
+    </SidebarMenuContext.Provider>
   );
 }

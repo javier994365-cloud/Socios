@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { ArrowLeft, CircleAlert, UserRound, Users } from "lucide-react";
+import { CircleAlert, UserRound, Users } from "lucide-react";
 import { userRoles, type AppUser, type UserRole } from "@/lib/types";
 import { AccountIdentity } from "@/app/account-identity";
+import { SidebarMenuButton } from "@/app/site-shell";
 
 function roleLabel(role: UserRole) {
   if (role === "administrador") return "Administrador";
@@ -108,7 +108,7 @@ export default function UsersPage() {
   return (
     <main className="users-page">
       <header className="users-toolbar">
-        <Link href="/" className="report-back"><ArrowLeft size={16} />Volver al padrón</Link>
+        <SidebarMenuButton />
         <AccountIdentity />
       </header>
       <section className="users-content">

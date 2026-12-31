@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useMemo, useState } from "react";
-import Link from "next/link";
-import { ArrowLeft, CircleAlert, Printer } from "lucide-react";
+import { CircleAlert, Printer } from "lucide-react";
 import { paymentPeriods } from "@/lib/payments";
 import { AccountIdentity } from "@/app/account-identity";
+import { SidebarMenuButton } from "@/app/site-shell";
 
 type PeriodSummary = {
   period: number;
@@ -194,7 +194,7 @@ export default function CollectionReportsPage() {
   return (
     <main className="collection-report-page">
       <header className="collection-report-toolbar">
-        <Link href="/" className="report-back"><ArrowLeft size={16} />Volver al padrón</Link>
+        <SidebarMenuButton />
         <button type="button" className="report-print-button" onClick={() => window.print()} disabled={loading || !report}>
           <Printer size={16} />Imprimir / Guardar PDF
         </button>

@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState, type FormEvent } from "react";
-import Link from "next/link";
-import { ArrowLeft, CircleAlert, Download } from "lucide-react";
+import { CircleAlert, Download } from "lucide-react";
 import { paymentPeriods } from "@/lib/payments";
 import { AccountIdentity } from "@/app/account-identity";
+import { SidebarMenuButton } from "@/app/site-shell";
 
 type DebtMember = {
   memberNumber: number;
@@ -239,7 +239,7 @@ export default function MemberDebtsPage() {
   return (
     <main className="collection-report-page debt-report-page">
       <header className="collection-report-toolbar">
-        <Link href="/" className="report-back"><ArrowLeft size={16} />Volver al padrón</Link>
+        <SidebarMenuButton />
         <button type="button" className="report-print-button" onClick={() => void downloadPdf()} disabled={loading || !report || Boolean(error) || downloadingPdf}>
           <Download size={16} />{downloadingPdf ? "Generando PDF…" : "Descargar PDF"}
         </button>

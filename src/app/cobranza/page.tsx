@@ -3,8 +3,9 @@
 import { Suspense, useEffect, useMemo, useState } from "react";
 import Link from "next/link";
 import { useSearchParams } from "next/navigation";
-import { ArrowLeft, CircleAlert, Copy, CreditCard, Download, MessageCircle, Pencil, Search } from "lucide-react";
+import { CircleAlert, Copy, CreditCard, Download, MessageCircle, Pencil, Search } from "lucide-react";
 import { AccountIdentity } from "@/app/account-identity";
+import { SidebarMenuButton } from "@/app/site-shell";
 import { paymentPeriods } from "@/lib/payments";
 import { normalizeWhatsappPhone } from "@/lib/whatsapp";
 import type { Member, PaymentReceipt } from "@/lib/types";
@@ -489,7 +490,7 @@ function CollectionPageContent() {
   return (
     <main className="collection-page">
       <header className="collection-toolbar">
-        <Link href="/" className="report-back"><ArrowLeft size={16} />Volver al padrón</Link>
+        <SidebarMenuButton />
         <AccountIdentity />
       </header>
       <section className="collection-content">

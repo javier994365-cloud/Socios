@@ -1,10 +1,10 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { ArrowLeft, CircleAlert, Printer } from "lucide-react";
+import { CircleAlert, Printer } from "lucide-react";
 import type { Member } from "@/lib/types";
 import { AccountIdentity } from "@/app/account-identity";
+import { SidebarMenuButton } from "@/app/site-shell";
 
 export default function ReportPage() {
   const [members, setMembers] = useState<Member[]>([]);
@@ -50,7 +50,7 @@ export default function ReportPage() {
   return (
     <main className="report-page">
       <div className="report-toolbar">
-        <Link href="/" className="report-back"><ArrowLeft size={16} />Volver al padrón</Link>
+        <SidebarMenuButton />
         <button className="report-print-button" onClick={() => window.print()} disabled={loading || Boolean(error)}>
           <Printer size={16} />Imprimir / Guardar PDF
         </button>

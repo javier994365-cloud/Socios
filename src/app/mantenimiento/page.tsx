@@ -1,11 +1,11 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
 import {
-  ArrowLeft, CircleAlert, Download, FileArchive, ShieldCheck, Upload, Wrench,
+  CircleAlert, Download, FileArchive, ShieldCheck, Upload, Wrench,
 } from "lucide-react";
 import { AccountIdentity } from "@/app/account-identity";
+import { SidebarMenuButton } from "@/app/site-shell";
 
 type TableReport = {
   name: string;
@@ -182,7 +182,7 @@ export default function MaintenancePage() {
   return (
     <main className="maintenance-page">
       <header className="maintenance-toolbar">
-        <Link href="/" className="report-back"><ArrowLeft size={16} />Volver al padrón</Link>
+        <SidebarMenuButton />
         <AccountIdentity />
       </header>
       <section className="maintenance-content">

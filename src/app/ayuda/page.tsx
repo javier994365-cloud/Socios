@@ -1,7 +1,8 @@
 import Link from "next/link";
 import Image from "next/image";
-import { ArrowLeft, CircleHelp } from "lucide-react";
+import { CircleHelp } from "lucide-react";
 import { AccountIdentity } from "@/app/account-identity";
+import { SidebarMenuButton } from "@/app/site-shell";
 
 function HelpScreenshot({ src, alt, caption, width, height }: {
   src: string;
@@ -271,7 +272,7 @@ export default function HelpPage() {
   return (
     <main className="help-page">
       <header className="help-toolbar">
-        <Link href="/" className="report-back"><ArrowLeft size={16} />Volver al padrón</Link>
+        <SidebarMenuButton />
         <AccountIdentity />
       </header>
       <section className="help-content">

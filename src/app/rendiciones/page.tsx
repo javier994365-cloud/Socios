@@ -2,8 +2,9 @@
 
 import { useEffect, useMemo, useState } from "react";
 import Link from "next/link";
-import { ArrowLeft, Check, CircleAlert, Download, FileCheck2, HandCoins } from "lucide-react";
+import { Check, CircleAlert, Download, FileCheck2, HandCoins } from "lucide-react";
 import { AccountIdentity } from "@/app/account-identity";
+import { SidebarMenuButton } from "@/app/site-shell";
 
 type Summary = {
   id: string;
@@ -296,7 +297,7 @@ export default function RenditionsPage() {
   return (
     <main className="renditions-page">
       <header className="renditions-toolbar">
-        <Link href="/" className="report-back"><ArrowLeft size={16} />Volver al padrón</Link>
+        <SidebarMenuButton />
         <Link href="/informes/cobranza" className="report-back">Informes anuales</Link>
         <AccountIdentity />
       </header>
