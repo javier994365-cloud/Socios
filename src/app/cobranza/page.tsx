@@ -175,6 +175,16 @@ function CollectionPageContent() {
   const [downloadingReceiptId, setDownloadingReceiptId] = useState<string | null>(null);
   const [downloadingCurrentReceipt, setDownloadingCurrentReceipt] = useState(false);
 
+  useEffect(() => {
+    const mobileViewport = window.matchMedia("(max-width: 760px)");
+    const clearWebPreferenceOnMobile = () => {
+      if (mobileViewport.matches) setUseWhatsappWeb(false);
+    };
+    clearWebPreferenceOnMobile();
+    mobileViewport.addEventListener("change", clearWebPreferenceOnMobile);
+    return () => mobileViewport.removeEventListener("change", clearWebPreferenceOnMobile);
+  }, []);
+
   const filteredMembers = useMemo(() => {
     const terms = normalizeSearch(memberSearch).trim().split(/\s+/).filter(Boolean);
     return members.filter((member) => {
@@ -188,6 +198,7 @@ function CollectionPageContent() {
       return terms.every((term) => haystack.includes(term));
     });
   }, [members, memberSearch]);
+  const memberSearchResults = filteredMembers.slice(0, 5);
 
   useEffect(() => {
     if (requestedMemberId && members.some((member) => member.id === requestedMemberId)) {
@@ -452,6 +463,19 @@ function CollectionPageContent() {
     }
   }
 
+  function selectMember(memberId: string) {
+    setSelectedMemberId(memberId);
+    setMemberSearch("");
+    setReceipt(null);
+    setWhatsappDraft(null);
+    setUseWhatsappWeb(false);
+    setWhatsappCopyStatus(null);
+    setPrepareWhatsapp(false);
+    setPhoneError("");
+    setPhoneNotice("");
+    setNotice("");
+  }
+
   const isYearFeeLocked = Boolean(selectedFee?.locked);
   const pendingSelectedPeriods = account?.periods.filter((period) =>
     period.status === "pendiente" && checkedPeriods.includes(period.number),
@@ -506,31 +530,47 @@ function CollectionPageContent() {
           <label className="field collection-search">
             <span>Buscar por número de socio, DNI, apellido o nombre</span>
             <div className="collection-search-input"><Search size={17} />
-              <input value={memberSearch} onChange={(event) => setMemberSearch(event.target.value)}
+              <input value={memberSearch}
+                onChange={(event) => {
+                  setMemberSearch(event.target.value);
+                  if (selectedMemberId) setSelectedMemberId("");
+                }}
                 placeholder="Ej.: 025, 12345678 o Juan Pérez" />
             </div>
           </label>
-          <label className="field collection-member-select">
-            <span>Socio</span>
-            <select value={selectedMemberId} onChange={(event) => {
-              setSelectedMemberId(event.target.value);
-              setReceipt(null);
-              setWhatsappDraft(null);
-              setUseWhatsappWeb(false);
-              setWhatsappCopyStatus(null);
-              setPrepareWhatsapp(false);
-              setPhoneError("");
-              setPhoneNotice("");
-              setNotice("");
-            }} disabled={loadingMembers || !authorized || savingPayment || savingPhone}>
-              <option value="">{loadingMembers ? "Cargando socios…" : "Seleccioná un socio"}</option>
-              {filteredMembers.map((member) => <option key={member.id} value={member.id}>
-                {String(member.numeroSocio).padStart(3, "0")} · {[member.apellido, member.nombre].filter(Boolean).join(", ") || "Sin nombre"} · DNI {member.dni}
-              </option>)}
-            </select>
-          </label>
-          {memberSearch.trim() && !filteredMembers.length &&
-            <p className="collection-empty collection-search-empty">No se encontraron socios. Revisá el número, DNI o nombre ingresado.</p>}
+          <div className="collection-search-results" aria-live="polite">
+            {loadingMembers && <p className="collection-search-hint">Cargando socios…</p>}
+            {!loadingMembers && !authorized && <p className="collection-search-hint">Iniciá sesión para buscar socios.</p>}
+            {!loadingMembers && authorized && !memberSearch.trim() && !selectedMemberId &&
+              <p className="collection-search-hint">Escribí arriba para ver hasta cinco socios.</p>}
+            {!loadingMembers && authorized && memberSearch.trim() && memberSearchResults.length > 0 && (
+              <>
+                <p className="collection-search-count">
+                  {filteredMembers.length > 5 ? "Mostrando los primeros 5 resultados" : `${filteredMembers.length} ${filteredMembers.length === 1 ? "socio encontrado" : "socios encontrados"}`}
+                </p>
+                <div className="collection-search-list" role="group" aria-label="Resultados de búsqueda de socios">
+                  {memberSearchResults.map((member) => (
+                    <button
+                      type="button"
+                      className="collection-search-result"
+                      key={member.id}
+                      aria-pressed={selectedMemberId === member.id}
+                      disabled={savingPayment || savingPhone}
+                      onClick={() => selectMember(member.id)}
+                    >
+                      <strong>{String(member.numeroSocio).padStart(3, "0")}</strong>
+                      <span className="collection-search-result-name">
+                        {[member.apellido, member.nombre].filter(Boolean).join(", ") || "Sin nombre cargado"}
+                      </span>
+                      <span className="collection-search-result-dni">DNI {member.dni}</span>
+                    </button>
+                  ))}
+                </div>
+              </>
+            )}
+            {!loadingMembers && authorized && memberSearch.trim() && !filteredMembers.length &&
+              <p className="collection-search-hint">No se encontraron socios. Revisá el número, DNI o nombre ingresado.</p>}
+          </div>
           {account?.member && <div className="collection-member-summary">
             <strong>{[account.member.apellido, account.member.nombre].filter(Boolean).join(", ") || "Sin nombre cargado"}</strong>
             <span>N.º {String(account.member.numeroSocio).padStart(3, "0")} · DNI {account.member.dni}</span>
@@ -598,7 +638,9 @@ function CollectionPageContent() {
                     ? [...current, period.number]
                     : current.filter((value) => value !== period.number))} />
                 <span className="period-card-main"><strong>{period.label}</strong>
-                  <span>{period.status === "pagado" ? "Pagado" : "Pendiente"}</span></span>
+                  <span className={`period-status period-status-${period.status}`}>
+                    {period.status === "pagado" ? "Pagado" : "Pendiente"}
+                  </span></span>
                 <span className="period-card-detail">{money(period.amount)}
                   {period.status === "pagado" && <small>Fecha: {dateLabel(period.paymentDate)}</small>}</span>
               </label>)}
